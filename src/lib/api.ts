@@ -17,10 +17,10 @@ interface ApiFetchOptions extends RequestInit {
   auth?: boolean;
 }
 
-export async function apiFetch<T>(
+export async function apiFetchRaw<T>(
   path: string,
   options: ApiFetchOptions = {},
-): Promise<ApiEnvelope<T>> {
+): Promise<T> {
   const { auth = true, headers, ...rest } = options;
   const requestHeaders = new Headers(headers);
 
@@ -39,7 +39,9 @@ export async function apiFetch<T>(
     cache: "no-store",
   });
 
-  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
+  const payload = (await response.json().catch(() => null)) as
+    | (Record<string, unknown> & { message?: string })
+    | null;
 
   if (!response.ok) {
     throw new ApiError(
@@ -49,5 +51,12 @@ export async function apiFetch<T>(
     );
   }
 
-  return payload as ApiEnvelope<T>;
+  return payload as T;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  options: ApiFetchOptions = {},
+): Promise<ApiEnvelope<T>> {
+  return apiFetchRaw<ApiEnvelope<T>>(path, options);
 }
