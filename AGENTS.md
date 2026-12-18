@@ -15,3 +15,28 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## OneDrop client rules
+
+- The client is the Next.js 16 App Router app in the independent repository
+  <https://github.com/tahxin/OneDrop>. The live app is <https://onedrop-hazel.vercel.app/>.
+- Use `npm.cmd` / `npx.cmd` on Windows; PowerShell blocks `npm.ps1`.
+- Use TypeScript and the `@/*` alias. Keep components in `src/components` and shared types/helpers
+  in `src/lib`.
+- shadcn/ui is configured with `base-nova`, which is Base UI based. Do not assume Radix `asChild`
+  support; use `LinkButton` from `src/components/ui/link-button.tsx` for link-style buttons.
+- `next.config.ts` enables `cacheComponents`. Any component using `useSearchParams` must be wrapped
+  in `Suspense`.
+- Do not call `new Date()` during prerender. The footer intentionally uses a fixed `© 2026`.
+- Client state synchronization after mount is intentional; `react/set-state-in-effect` is disabled
+  in `.oxlintrc.json` and documented rather than refactored away.
+- Lint with Oxlint (`npm.cmd run lint`). ESLint has been removed.
+- Only `NEXT_PUBLIC_*` configuration belongs in the client. Never add MongoDB, BetterAuth,
+  ImageBB, SSLCommerz or LLM secrets here.
+- The JWT is stored under `onedrop_jwt`. Private routes must restore the session on reload instead
+  of bouncing logged-in users to `/login`.
+- Do not change the wording or requirements in `Assignment-10_CAT_0002.md`; formatting-only edits
+  are allowed.
+- The Vercel env vars are still pending. Keep `VERCEL_ENV_TODO.md` and the warning in `README.md`
+  until the live API URL is configured and production checks pass.
+- Read `../AGENTS.md` for workspace-wide rules and `PLAN.md` for the implementation sequence.
