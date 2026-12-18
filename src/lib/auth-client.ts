@@ -1,7 +1,7 @@
 import { createAuthClient } from "better-auth/client";
 import { jwtClient } from "better-auth/client/plugins";
 
-const TOKEN_KEY = "lifelink_jwt";
+const TOKEN_KEY = "onedrop_jwt";
 
 export function getJwt(): string | null {
   if (typeof window === "undefined") return null;
