@@ -53,3 +53,4 @@ the admin.
 - [ ] Chatbot replies always include the healthcare-professional disclaimer.
 - [ ] MongoDB credentials are never present in the frontend bundle.
 - [ ] No CORS, 404 or 504 errors appear in the browser network tab.
+- [ ] The backend owner has personally verified MongoDB Atlas after env setup.

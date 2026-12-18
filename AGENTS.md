@@ -37,7 +37,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - The JWT is stored under `onedrop_jwt`. Private routes must restore the session on reload instead
   of bouncing logged-in users to `/login`.
 - Do not change the wording or requirements in `Assignment-10_CAT_0002.md`; formatting-only edits
-  are allowed.
+  are allowed. Never delete the brief without explicit user permission.
+- MongoDB Atlas verification is a personal backend owner task; do not mark the project complete
+  until the user has checked it.
 - The Vercel env vars are still pending. Keep `VERCEL_ENV_TODO.md` and the warning in `README.md`
   until the live API URL is configured and production checks pass.
 - Read `../AGENTS.md` for workspace-wide rules and `PLAN.md` for the implementation sequence.

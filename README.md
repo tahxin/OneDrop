@@ -88,6 +88,10 @@ MongoDB, BetterAuth, ImageBB, SSLCommerz and LLM keys live **only** in the backe
 - The JWT is stored under `onedrop_jwt` and refreshed through `authClient.token()` on reload.
 - Oxlint configuration lives in `.oxlintrc.json`; ESLint has been removed.
 
+The assignment brief is retained intentionally and may be deleted only with your explicit
+permission. MongoDB Atlas verification is a personal backend owner task after the Vercel environment
+is configured.
+
 ## Deployment
 
 See [DEPLOYMENT.md](./DEPLOYMENT.md) and [VERCEL_ENV_TODO.md](./VERCEL_ENV_TODO.md).

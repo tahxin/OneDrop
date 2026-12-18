@@ -18,3 +18,4 @@ Verification:
 - [ ] Public requests, search, funding history, contact form and chatbot load correctly.
 - [ ] No CORS, 404 or 504 errors appear in the browser network tab.
 - [ ] No server secrets appear in the client bundle.
+- [ ] The backend owner has personally verified MongoDB Atlas after env setup.
