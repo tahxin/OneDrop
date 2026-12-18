@@ -37,6 +37,16 @@ export interface DonationRequest {
   updatedAt: string;
 }
 
+export interface PublicDonation {
+  id: string;
+  recipientName: string;
+  district: string;
+  upazila: string;
+  bloodGroup: BloodGroup;
+  date: string;
+  time: string;
+}
+
 export interface Fund {
   id: string;
   userName: string;
