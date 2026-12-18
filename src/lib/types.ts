@@ -47,6 +47,15 @@ export interface PublicDonation {
   time: string;
 }
 
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export interface Fund {
   id: string;
   userName: string;
