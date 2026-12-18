@@ -42,7 +42,7 @@ export function SiteHeader() {
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Droplets className="size-5" />
           </span>
-          LifeLink
+          OneDrop
           <span className="hidden text-xs font-medium text-muted-foreground sm:inline">BD</span>
         </Link>
 

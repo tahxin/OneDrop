@@ -1,7 +1,7 @@
 import { UsersView } from "@/components/admin/users-view";
 
 export const metadata = {
-  title: "Users | LifeLink BD",
+  title: "Users | OneDrop",
 };
 
 export default function UsersPage() {

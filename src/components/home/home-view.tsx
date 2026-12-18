@@ -42,10 +42,10 @@ interface SiteContents {
 const fallbackContent: Required<SiteContents> = {
   heroTitle: "Give blood. Give hope.",
   heroSubtitle:
-    "LifeLink connects voluntary donors with people who need blood across Bangladesh.",
+    "OneDrop connects voluntary donors with people who need blood across Bangladesh.",
   featuredItems: ["Verified donors near you", "Fast emergency requests", "Simple donation tracking"],
   aboutText:
-    "LifeLink Bangladesh is a community-powered platform making blood donation simpler, safer and more connected.",
+    "OneDrop is a community-powered platform making blood donation simpler, safer and more connected.",
 };
 
 export function HomeView() {
@@ -230,7 +230,7 @@ export function HomeView() {
       <section className="border-y border-border/70 bg-card/50 py-16">
         <div className="container-page grid gap-8 lg:grid-cols-3">
           <div>
-            <h2 className="text-3xl">How LifeLink works</h2>
+            <h2 className="text-3xl">How OneDrop works</h2>
             <p className="mt-3 text-muted-foreground">{content.aboutText}</p>
           </div>
           {[

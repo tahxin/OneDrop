@@ -45,7 +45,7 @@ export function ContactForm() {
         body: JSON.stringify({ name, email, message }),
         auth: false,
       });
-      toast.success("Thanks! Your message reached the LifeLink team.");
+      toast.success("Thanks! Your message reached the OneDrop team.");
       setName("");
       setEmail("");
       setMessage("");
@@ -59,7 +59,7 @@ export function ContactForm() {
   return (
     <main className="container-page flex-1 space-y-8 py-10">
       <div>
-        <h1 className="text-3xl font-bold">Contact LifeLink</h1>
+        <h1 className="text-3xl font-bold">Contact OneDrop</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Ask a question, report an issue, or suggest how we can improve the donation network.
         </p>
@@ -81,7 +81,7 @@ export function ContactForm() {
             </p>
             <p className="flex items-center gap-3 break-all">
               <Mail className="size-4 text-primary" />
-              {content.contactEmail ?? "hello@lifelink.example"}
+              {content.contactEmail ?? "hello@onedrop.example"}
             </p>
             <p className="flex items-start gap-3 text-muted-foreground">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />

@@ -1,7 +1,7 @@
 import { ManageRequestsView } from "@/components/donations/manage-requests-view";
 
 export const metadata = {
-  title: "Manage requests | LifeLink BD",
+  title: "Manage requests | OneDrop",
 };
 
 export default function ManageRequestsPage() {

@@ -132,7 +132,7 @@ export function FundingView() {
               </Button>
               <p className="flex gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-                No card details are stored by LifeLink. Sandbox mode is used until live gateway keys
+                No card details are stored by OneDrop. Sandbox mode is used until live gateway keys
                 are configured.
               </p>
             </form>

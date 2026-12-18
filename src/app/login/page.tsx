@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
-  title: "Sign in | LifeLink BD",
+  title: "Sign in | OneDrop",
 };
 
 export default function LoginPage() {

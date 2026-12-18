@@ -1,7 +1,7 @@
 import { ContentEditor } from "@/components/admin/content-editor";
 
 export const metadata = {
-  title: "Site content | LifeLink BD",
+  title: "Site content | OneDrop",
 };
 
 export default function ContentPage() {

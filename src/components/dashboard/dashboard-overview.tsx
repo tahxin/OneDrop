@@ -91,7 +91,7 @@ export function DashboardOverview() {
     <div className="space-y-6">
       <PageHeader
         title={`Welcome back, ${user?.name?.split(" ")[0] ?? "donor"}`}
-        description="Here is what is happening across the LifeLink community."
+        description="Here is what is happening across the OneDrop community."
         actions={
           <LinkButton href="/dashboard/create-request">
             <FilePlus2 className="size-4" />

@@ -1,7 +1,7 @@
 import { DonatedListView } from "@/components/donations/donated-list-view";
 
 export const metadata = {
-  title: "My donations | LifeLink BD",
+  title: "My donations | OneDrop",
 };
 
 export default function DonationsPage() {

@@ -48,7 +48,7 @@ export function RegisterForm() {
     setSubmitting(true);
     try {
       await signUp({ name, email, password, bloodGroup, district, upazila, avatar });
-      toast.success("Account created. Welcome to LifeLink!");
+      toast.success("Account created. Welcome to OneDrop!");
       router.replace("/dashboard");
     } catch (error) {
       toast.error(messageFrom(error));

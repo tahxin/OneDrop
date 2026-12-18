@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LifeLink Bangladesh | Blood Donation",
+  title: "OneDrop | Blood Donation Bangladesh",
   description:
     "Connect blood donors with people in need across Bangladesh. Request, donate, and track blood donations.",
 };

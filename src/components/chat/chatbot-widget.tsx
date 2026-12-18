@@ -66,7 +66,7 @@ export function ChatbotWidget() {
                 <Bot className="size-5" />
               </span>
               <div>
-                <CardTitle className="text-base">LifeLink assistant</CardTitle>
+                <CardTitle className="text-base">OneDrop assistant</CardTitle>
                 <CardDescription className="text-xs text-primary-foreground/75">
                   Blood donation education
                 </CardDescription>

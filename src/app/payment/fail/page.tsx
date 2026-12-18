@@ -4,7 +4,7 @@ import { PaymentResult } from "@/components/funds/payment-result";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
-  title: "Payment failed | LifeLink BD",
+  title: "Payment failed | OneDrop",
 };
 
 export default function PaymentFailPage() {

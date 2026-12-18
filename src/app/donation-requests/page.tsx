@@ -4,7 +4,7 @@ import { DonationSearchView } from "@/components/donations/donation-search-view"
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
-  title: "Donation requests | LifeLink BD",
+  title: "Donation requests | OneDrop",
 };
 
 export default function DonationRequestsPage() {

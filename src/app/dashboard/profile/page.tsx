@@ -1,7 +1,7 @@
 import { ProfileForm } from "@/components/dashboard/profile-form";
 
 export const metadata = {
-  title: "Profile | LifeLink BD",
+  title: "Profile | OneDrop",
 };
 
 export default function ProfilePage() {

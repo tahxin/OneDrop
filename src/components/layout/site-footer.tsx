@@ -10,7 +10,7 @@ export function SiteFooter() {
             <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Droplets className="size-4" />
             </span>
-            LifeLink BD
+            OneDrop BD
           </div>
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
             A community platform connecting voluntary blood donors with people who need support
@@ -67,7 +67,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground">
-        © 2026 LifeLink Bangladesh. Built for voluntary blood donation.
+        © 2026 OneDrop. Built for voluntary blood donation.
       </div>
     </footer>
   );

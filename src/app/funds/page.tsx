@@ -1,7 +1,7 @@
 import { FundingView } from "@/components/funds/funding-view";
 
 export const metadata = {
-  title: "Funding | LifeLink BD",
+  title: "Funding | OneDrop",
 };
 
 export default function FundsPage() {

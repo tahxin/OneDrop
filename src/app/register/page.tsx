@@ -1,7 +1,7 @@
 import { RegisterForm } from "@/components/auth/register-form";
 
 export const metadata = {
-  title: "Register | LifeLink BD",
+  title: "Register | OneDrop",
 };
 
 export default function RegisterPage() {
