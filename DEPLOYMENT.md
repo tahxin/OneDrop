@@ -12,7 +12,7 @@
 1. Import the `frontend` repository into Vercel as a Next.js project.
 2. Set the environment variable:
    ```env
-   NEXT_PUBLIC_API_URL=https://<confirmed-backend-domain>.vercel.app
+   NEXT_PUBLIC_API_URL=https://onedrop-backend.vercel.app
    ```
 3. Build command: `npm run build`; output: Next.js default.
 4. Redeploy after the backend environment and deployment are ready.
@@ -28,7 +28,7 @@ Configure these environment variables in the backend Vercel project:
 ```env
 MONGODB_URI=
 BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=https://<confirmed-backend-domain>.vercel.app
+BETTER_AUTH_URL=https://onedrop-backend.vercel.app
 FRONTEND_URL=https://onedrop-hazel.vercel.app
 IMAGEBB_API_KEY=
 SSLCOMMERZ_STORE_ID=

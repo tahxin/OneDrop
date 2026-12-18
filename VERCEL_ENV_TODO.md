@@ -6,7 +6,7 @@ The client is deployed at <https://onedrop-hazel.vercel.app/> from
 Add this variable in the Vercel project settings:
 
 ```env
-NEXT_PUBLIC_API_URL=https://<confirmed-backend-domain>.vercel.app
+NEXT_PUBLIC_API_URL=https://onedrop-backend.vercel.app
 ```
 
 Use the exact backend domain from the Vercel dashboard, with no trailing slash. Then redeploy the

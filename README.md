@@ -18,6 +18,7 @@ track donation requests, donors can respond to requests, and administrators can 
 content, funding records and contact messages.
 
 - **Live app:** <https://onedrop-hazel.vercel.app/>
+- **Live API:** <https://onedrop-backend.vercel.app/>
 - **Client repository:** <https://github.com/tahxin/OneDrop>
 - **Server repository:** <https://github.com/tahxin/OneDrop-Backend>
 

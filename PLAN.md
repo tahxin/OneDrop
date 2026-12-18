@@ -22,7 +22,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Store the JWT under `onedrop_jwt`.
 - [x] Call `authClient.token()` on reload to refresh the token before protected data loads.
 - [x] Never put MongoDB, BetterAuth, ImageBB, SSLCommerz or LLM keys in client code.
-- [ ] Set `NEXT_PUBLIC_API_URL` in Vercel to the confirmed backend domain.
+- [ ] Set `NEXT_PUBLIC_API_URL=https://onedrop-backend.vercel.app` in Vercel.
 
 ## 3. Auth and route protection
 

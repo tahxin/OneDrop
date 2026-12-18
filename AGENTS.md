@@ -19,7 +19,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## OneDrop client rules
 
 - The client is the Next.js 16 App Router app in the independent repository
-  <https://github.com/tahxin/OneDrop>. The live app is <https://onedrop-hazel.vercel.app/>.
+  <https://github.com/tahxin/OneDrop>. The live app is <https://onedrop-hazel.vercel.app/> and the
+  API is <https://onedrop-backend.vercel.app/>.
 - Use `npm.cmd` / `npx.cmd` on Windows; PowerShell blocks `npm.ps1`.
 - Use TypeScript and the `@/*` alias. Keep components in `src/components` and shared types/helpers
   in `src/lib`.
