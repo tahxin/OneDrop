@@ -24,6 +24,7 @@ interface SignUpInput extends SignInInput {
   bloodGroup: string;
   district: string;
   upazila: string;
+  avatar?: string;
 }
 
 interface AuthContextValue {
@@ -84,7 +85,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(
     async (input: SignUpInput) => {
-      const result = await authClient.signUp.email(input);
+      const result = await authClient.signUp.email({
+        ...input,
+        image: input.avatar,
+      });
       if (result.error) {
         throw new Error(result.error.message ?? "Registration failed");
       }
