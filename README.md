@@ -1,45 +1,51 @@
-# LifeLink Bangladesh — Frontend
+# OneDrop — Client
+
+> **Assignment-10_CAT_0002 · Next.js 16 App Router frontend**
+
+> [!WARNING]
+> The app is deployed, but **Vercel environment variables are not configured yet**. Add
+> `NEXT_PUBLIC_API_URL`, redeploy and run the production checks before finishing the project.
+> See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 
-`Assignment-10_CAT_0002` · **LifeLink Bangladesh** — a voluntary blood donation platform.
+**OneDrop** — a voluntary blood donation platform for Bangladesh.
 
 ## Purpose
 
-LifeLink connects blood donors, requesters, volunteers and administrators across Bangladesh. Members
-can publish and track donation requests, donors can volunteer to help, and administrators can manage
-users, content, funding records and contact messages.
+OneDrop connects blood donors, requesters, volunteers and administrators. Members can publish and
+track donation requests, donors can respond to requests, and administrators can manage users,
+content, funding records and contact messages.
 
-- **Live URL:** `https://lifelink-bd.vercel.app` (replace with the final Vercel domain after deployment)
-- **Client repository:** `https://github.com/<your-username>/Assignment-10_CAT_0002-frontend`
-- **Server repository:** `https://github.com/<your-username>/Assignment-10_CAT_0002-backend`
+- **Live app:** <https://onedrop-hazel.vercel.app/>
+- **Client repository:** <https://github.com/tahxin/OneDrop>
+- **Server repository:** <https://github.com/tahxin/OneDrop-Backend>
 
 ## Key features
 
 - Role-based dashboards for **Admin**, **Donor** and **Volunteer**, protected by JWT session checks
-  that re-read the current user from the API on every protected route.
+  that re-read the current user from the API.
 - Public homepage with server-backed editable hero content and animated request search.
-- Donation request creation, editing, deletion, status workflow and `donated-by-me` history.
-- District/upazila and blood-group filters using vendored data from
+- Donation request creation, editing, deletion, status workflow and donated-by-me history.
+- District/upazila and blood-group filters using data aligned with
   [`nuhil/bangladesh-geocode`](https://github.com/nuhil/bangladesh-geocode).
 - ImageBB-backed avatar upload through the API proxy.
 - Admin user role/status management, site content editor and contact inbox.
-- SSLCommerz funding flow with sandbox mock fallback and success/failure callback pages.
-- Hybrid medical chatbot with a curated knowledge base, optional LLM proxy and a permanent
-  healthcare-professional disclaimer.
+- SSLCommerz funding flow with sandbox fallback and payment result pages.
+- Hybrid medical chatbot with curated answers, optional LLM proxy and a permanent disclaimer.
 - Recharts charts, framer-motion animations and a responsive custom Tailwind design.
 
 ## Admin credentials
 
 The admin account is created by the backend seed script using `ADMIN_EMAIL` and `ADMIN_PASSWORD`
-from `backend/.env`. Example local values:
+from the backend environment. Development example:
 
 ```env
-ADMIN_EMAIL=admin@lifelink.test
+ADMIN_EMAIL=admin@onedrop.test
 ADMIN_PASSWORD=Admin@12345
 ```
 
-After creating `backend/.env`, run `npm.cmd run seed:admin` in `backend`. Do **not** commit real
+After setting the backend environment, run `npm.cmd run seed:admin` in `backend`. Do not commit real
 credentials.
 
 ## Setup
@@ -51,14 +57,14 @@ Copy-Item .env.example .env
 npm.cmd run dev
 ```
 
-Open `http://localhost:3000`.
+Open <http://localhost:3000>.
 
 ## Scripts
 
 - `npm.cmd run dev` — development server
 - `npm.cmd run build` — production build
 - `npm.cmd run start` — serve the production build
-- `npm.cmd run lint` — ESLint check
+- `npm.cmd run lint` — Oxlint correctness check
 
 ## Environment variables
 
@@ -72,9 +78,22 @@ MongoDB, BetterAuth, ImageBB, SSLCommerz and LLM keys live **only** in the backe
 
 `next`, `react`, `react-dom`, `better-auth`, `@base-ui/react`, `tailwindcss`, `framer-motion`,
 `recharts`, `lucide-react`, `sonner`, `class-variance-authority`, `cn`, `next-themes`,
-`tw-animate-css`, `typescript`, `eslint`, `eslint-config-next`.
+`tw-animate-css`, `typescript`, `oxlint`.
+
+## Architecture notes
+
+- shadcn/ui uses the `base-nova` style; Base UI primitives do not rely on Radix `asChild`.
+- `cacheComponents` is enabled, so components using `useSearchParams` are wrapped in `Suspense`.
+- The JWT is stored under `onedrop_jwt` and refreshed through `authClient.token()` on reload.
+- Oxlint configuration lives in `.oxlintrc.json`; ESLint has been removed.
 
 ## Deployment
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md). The client is configured for Vercel and reads the API base URL
-from `NEXT_PUBLIC_API_URL`.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) and [VERCEL_ENV_TODO.md](./VERCEL_ENV_TODO.md).
+
+## Related documentation
+
+- [Client implementation plan](./PLAN.md)
+- [Client agent rules](./AGENTS.md)
+- [Server README](../backend/README.md)
+- [Workspace overview](../README.md)
