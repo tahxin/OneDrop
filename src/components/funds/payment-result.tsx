@@ -17,6 +17,7 @@ export function PaymentResult({ outcome }: PaymentResultProps) {
   const searchParams = useSearchParams();
   const tranId = searchParams.get("tran_id") ?? "";
   const valId = searchParams.get("val_id") ?? "";
+  const sessionId = searchParams.get("session_id") ?? "";
   const [state, setState] = useState<"checking" | "confirmed" | "failed">(
     outcome === "fail" ? "failed" : "checking",
   );
@@ -38,7 +39,11 @@ export function PaymentResult({ outcome }: PaymentResultProps) {
       try {
         const response = await apiFetchRaw<ApiEnvelope<Fund>>("/api/funds/validate", {
           method: "POST",
-          body: JSON.stringify({ tran_id: tranId, val_id: valId || undefined }),
+          body: JSON.stringify({
+            tran_id: tranId,
+            val_id: valId || undefined,
+            session_id: sessionId || undefined,
+          }),
           auth: false,
         });
         setState(response.success ? "confirmed" : "failed");
@@ -49,7 +54,7 @@ export function PaymentResult({ outcome }: PaymentResultProps) {
       }
     }
     void validate();
-  }, [outcome, tranId, valId]);
+  }, [outcome, tranId, valId, sessionId]);
 
   const confirmed = state === "confirmed";
   const Icon = confirmed ? CheckCircle2 : state === "failed" ? XCircle : Loader2;

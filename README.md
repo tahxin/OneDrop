@@ -33,7 +33,7 @@ content, funding records and contact messages.
   [`nuhil/bangladesh-geocode`](https://github.com/nuhil/bangladesh-geocode).
 - ImageBB-backed avatar upload through the API proxy.
 - Admin user role/status management, site content editor and contact inbox.
-- SSLCommerz funding flow with sandbox fallback and payment result pages.
+- Funding flow with Stripe (recommended) / SSLCommerz support, safe mock fallback, and payment result pages.
 - Hybrid medical chatbot with curated answers, optional LLM proxy and a permanent disclaimer.
 - Recharts charts, framer-motion animations and a responsive custom Tailwind design.
 
@@ -74,7 +74,7 @@ Open <http://localhost:3000>.
 | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Base URL of the Express API. No trailing slash. |
 
-MongoDB, BetterAuth, ImageBB, SSLCommerz and LLM keys live **only** in the backend environment.
+MongoDB, BetterAuth, ImageBB, Stripe/SSLCommerz and LLM keys live **only** in the backend environment.
 
 ## Main npm packages
 
