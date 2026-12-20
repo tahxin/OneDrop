@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function PaymentSuccessPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto my-14 h-80 w-full max-w-lg rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="mx-auto my-14 h-80 w-full max-w-lg rounded-2xl" />}>
       <PaymentResult outcome="success" />
     </Suspense>
   );

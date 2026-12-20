@@ -119,7 +119,7 @@ export function DashboardOverview() {
                 {loading ? (
                   <Skeleton className="h-9 w-24" />
                 ) : (
-                  <div className="text-2xl font-bold">{card.value}</div>
+                  <div className="font-heading text-3xl tracking-tight text-foreground">{card.value}</div>
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">{card.hint}</p>
               </CardContent>
@@ -204,8 +204,8 @@ export function DashboardOverview() {
                 {user?.upazila}, {user?.district}
               </span>
             </div>
-            <Link className="inline-block text-sm font-medium text-primary hover:underline" href="/dashboard/profile">
-              Edit profile →
+            <Link className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="/dashboard/profile">
+              Edit profile
             </Link>
           </CardContent>
         </Card>

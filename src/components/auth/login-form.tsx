@@ -44,9 +44,12 @@ export function LoginForm() {
 
   return (
     <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-2xl">Welcome back</CardTitle>
-        <CardDescription>Sign in to manage donations and requests.</CardDescription>
+      <CardHeader className="space-y-2">
+        <p className="text-sm font-medium text-primary">Your account</p>
+        <CardTitle className="font-heading text-4xl font-normal tracking-tight">Welcome back</CardTitle>
+        <CardDescription className="text-[0.9375rem] leading-6">
+          Sign in to manage donations and requests.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={handleSubmit}>

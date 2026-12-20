@@ -88,10 +88,13 @@ export function DonationSearchView() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Find donation requests</h1>
-        <p className="mt-2 text-muted-foreground">
+    <div className="space-y-8">
+      <div className="max-w-2xl">
+        <p className="text-sm font-medium text-primary">Find a request</p>
+        <h1 className="mt-3 font-heading text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+          Find donation requests
+        </h1>
+        <p className="mt-4 text-base leading-7 text-muted-foreground">
           Browse urgent requests and volunteer to donate near you.
         </p>
       </div>
@@ -170,7 +173,7 @@ export function DonationSearchView() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className="h-48 rounded-xl" />
+            <Skeleton key={index} className="h-48 rounded-2xl" />
           ))}
         </div>
       ) : items.length ? (

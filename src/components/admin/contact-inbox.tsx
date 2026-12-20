@@ -70,7 +70,7 @@ export function ContactInbox() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton key={index} className="h-32 rounded-xl" />
+              <Skeleton key={index} className="h-32 rounded-2xl" />
             ))}
           </div>
         ) : items.length ? (
@@ -117,7 +117,7 @@ export function ContactInbox() {
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">
             No messages yet.
           </div>
         )}

@@ -47,7 +47,7 @@ export function DonatedListView() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2">
           {Array.from({ length: 2 }).map((_, index) => (
-            <Skeleton key={index} className="h-56 rounded-xl" />
+            <Skeleton key={index} className="h-56 rounded-2xl" />
           ))}
         </div>
       ) : items.length ? (
@@ -72,7 +72,7 @@ export function DonatedListView() {
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
+        <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">
           You have not been assigned to any donation yet.
         </div>
       )}
