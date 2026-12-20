@@ -64,11 +64,13 @@ export function DonorSearchView() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-primary">Find donors</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Search blood donors</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
+    <div className="container-page max-w-6xl space-y-8 py-10 sm:py-12">
+      <div className="max-w-2xl">
+        <p className="text-sm font-medium text-primary">Find donors</p>
+        <h1 className="mt-3 font-heading text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+          Search blood donors
+        </h1>
+        <p className="mt-4 text-base leading-7 text-muted-foreground">
           Choose a blood group and location to find active OneDrop donors who are available to help.
         </p>
       </div>

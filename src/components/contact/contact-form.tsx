@@ -57,10 +57,13 @@ export function ContactForm() {
   }
 
   return (
-    <main className="container-page flex-1 space-y-8 py-10">
-      <div>
-        <h1 className="text-3xl font-bold">Contact OneDrop</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+    <main className="container-page flex-1 space-y-8 py-10 sm:py-12">
+      <div className="max-w-2xl">
+        <p className="text-sm font-medium text-primary">Get in touch</p>
+        <h1 className="mt-3 font-heading text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+          Contact OneDrop
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
           Ask a question, report an issue, or suggest how we can improve the donation network.
         </p>
       </div>

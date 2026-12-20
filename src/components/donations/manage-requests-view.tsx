@@ -130,7 +130,7 @@ export function ManageRequestsView() {
         {loading ? (
           <div className="grid gap-4 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-56 rounded-xl" />
+              <Skeleton key={index} className="h-56 rounded-2xl" />
             ))}
           </div>
         ) : items.length ? (
@@ -185,7 +185,7 @@ export function ManageRequestsView() {
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">
             No requests match these filters.
           </div>
         )}

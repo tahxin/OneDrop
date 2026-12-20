@@ -82,12 +82,15 @@ export function FundingView() {
   }
 
   return (
-    <main className="container-page flex-1 space-y-8 py-10">
-      <div>
-        <h1 className="text-3xl font-bold">Support the donation network</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+    <main className="container-page flex-1 space-y-8 py-10 sm:py-12">
+      <div className="max-w-2xl">
+        <p className="text-sm font-medium text-primary">Community funding</p>
+        <h1 className="mt-3 font-heading text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+          Support the donation network
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
           Contributions help the community keep emergency requests moving. Payments are processed
-          securely through SSLCommerz.
+          securely through the configured payment gateway.
         </p>
       </div>
 
@@ -132,8 +135,8 @@ export function FundingView() {
               </Button>
               <p className="flex gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-                No card details are stored by OneDrop. Sandbox mode is used until live gateway keys
-                are configured.
+                No card details are stored by OneDrop. Payments are handled by the configured gateway
+                (Stripe or SSLCommerz); a mock confirmation is used only when no gateway keys are set.
               </p>
             </form>
           </CardContent>

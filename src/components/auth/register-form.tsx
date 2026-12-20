@@ -59,9 +59,12 @@ export function RegisterForm() {
 
   return (
     <Card className="w-full max-w-2xl">
-      <CardHeader>
-        <CardTitle className="text-2xl">Join the donor network</CardTitle>
-        <CardDescription>
+      <CardHeader className="space-y-2">
+        <p className="text-sm font-medium text-primary">Create your profile</p>
+        <CardTitle className="font-heading text-4xl font-normal tracking-tight">
+          Join the donor network
+        </CardTitle>
+        <CardDescription className="max-w-lg text-[0.9375rem] leading-6">
           Your details help nearby requesters find a matching donor.
         </CardDescription>
       </CardHeader>

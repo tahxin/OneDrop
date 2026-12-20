@@ -62,7 +62,7 @@ export function ChatbotWidget() {
         <Card className="w-[min(92vw,380px)] overflow-hidden shadow-2xl">
           <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 border-b bg-primary text-primary-foreground">
             <div className="flex gap-3">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-primary-foreground/15">
+              <span className="flex size-9 items-center justify-center rounded-full bg-primary-foreground/15">
                 <Bot className="size-5" />
               </span>
               <div>
