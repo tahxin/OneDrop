@@ -105,9 +105,13 @@ export function HomeView() {
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">{content.heroSubtitle}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <LinkButton size="lg" href="/register">
-                Become a donor <ArrowRight className="size-4" />
+                Join as a donor <ArrowRight className="size-4" />
               </LinkButton>
-              <LinkButton size="lg" variant="outline" href="/dashboard/create-request">
+              <LinkButton size="lg" variant="outline" href="/search">
+                <Search className="size-4" />
+                Search donors
+              </LinkButton>
+              <LinkButton size="lg" variant="ghost" href="/dashboard/create-request">
                 Request blood
               </LinkButton>
             </div>

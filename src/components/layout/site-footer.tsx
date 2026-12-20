@@ -26,6 +26,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/search" className="hover:text-foreground">
+                Search donors
+              </Link>
+            </li>
+            <li>
               <Link href="/funds" className="hover:text-foreground">
                 Funding
               </Link>

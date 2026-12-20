@@ -58,6 +58,12 @@ export function SiteHeader() {
           </Link>
           <Link
             className="text-sm font-medium text-muted-foreground hover:text-foreground"
+            href="/search"
+          >
+            Search donors
+          </Link>
+          <Link
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
             href="/funds"
           >
             Funding
