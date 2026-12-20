@@ -49,7 +49,7 @@ export function AvatarUploader({ value, onChange, name = "User" }: AvatarUploade
         body: JSON.stringify({ image: dataUrl }),
       });
       onChange(response.data.url);
-      toast.success("Avatar uploaded");
+      toast.success(response.message ?? "Avatar uploaded");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Avatar upload failed");
     } finally {
