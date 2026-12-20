@@ -3,9 +3,10 @@
 > **Assignment-10_CAT_0002 · Next.js 16 App Router frontend**
 
 > [!WARNING]
-> The app is deployed, but **Vercel environment variables are not configured yet**. Add
-> `NEXT_PUBLIC_API_URL`, redeploy and run the production checks before finishing the project.
-> See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
+> The app is deployed and Vercel env vars are configured, but the backend is still missing
+> `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD` (funding uses sandbox/mock fallback until
+> they are added). **You must still personally verify MongoDB Atlas** and complete production
+> checks. See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 

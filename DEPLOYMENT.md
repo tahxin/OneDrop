@@ -1,8 +1,10 @@
 # Deployment notes
 
 > [!WARNING]
-> Both projects are deployed, but **Vercel environment variables have not been added yet**.
-> Complete [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md) and the checklist below before finalizing.
+> Both projects are deployed. Vercel env vars are configured, **except** `SSLCOMMERZ_STORE_ID` and
+> `SSLCOMMERZ_STORE_PASSWORD` on the backend. Funding will use the sandbox/mock fallback until those
+> are added. **You must still personally verify MongoDB Atlas.** Complete
+> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md) and the checklist below before finalizing.
 
 ## Frontend (Vercel)
 

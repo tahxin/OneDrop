@@ -95,7 +95,9 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Run `npm.cmd run lint` with Oxlint.
 - [x] Confirm all 20 app routes are generated successfully.
 - [x] Commit atomic changes with descriptive messages.
-- [ ] Add Vercel env vars, redeploy and repeat the production checks.
+- [~] Vercel env vars configured (`NEXT_PUBLIC_API_URL` set). Backend still missing
+      `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`; redeploy/recheck after any remaining
+      env changes.
 - [ ] Wait for the backend owner to personally verify MongoDB Atlas before final sign-off.
 - [ ] Push final commits to <https://github.com/tahxin/OneDrop> after the environment is ready.
 - [ ] Delete `Assignment-10_CAT_0002.md` only if the user explicitly gives permission.

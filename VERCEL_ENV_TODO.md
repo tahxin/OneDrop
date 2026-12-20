@@ -1,16 +1,15 @@
 # Vercel environment setup — client
 
 The client is deployed at <https://onedrop-hazel.vercel.app/> from
-<https://github.com/tahxin/OneDrop>. Its environment variable has **not** been added to Vercel yet.
+<https://github.com/tahxin/OneDrop>.
 
-Add this variable in the Vercel project settings:
+Configured in Vercel:
 
 ```env
 NEXT_PUBLIC_API_URL=https://onedrop-backend.vercel.app
 ```
 
-Use the exact backend domain from the Vercel dashboard, with no trailing slash. Then redeploy the
-frontend after the backend environment is configured and redeployed.
+Redeploy the frontend only if this value changes or you need to pick up a fresh deployment.
 
 Verification:
 
