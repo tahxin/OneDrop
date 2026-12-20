@@ -75,17 +75,17 @@ export function ContactForm() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
-            <p className="flex items-center gap-3">
+                        <a className="flex items-center gap-3 hover:text-foreground" href={"tel:" + (content.contactPhone ?? "+8801700000000").replace(/[^+\d]/g, "")}>
               <PhoneCall className="size-4 text-primary" />
               {content.contactPhone ?? "+880 1700 000000"}
-            </p>
-            <p className="flex items-center gap-3 break-all">
+            </a>
+            <a className="flex items-center gap-3 break-all hover:text-foreground" href={"mailto:" + (content.contactEmail ?? "hello@onedrop.example")}>
               <Mail className="size-4 text-primary" />
               {content.contactEmail ?? "hello@onedrop.example"}
-            </p>
+            </a>
             <p className="flex items-start gap-3 text-muted-foreground">
               <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-              Bangladesh · Community-run voluntary donation platform
+              Bangladesh - Community-run voluntary donation platform
             </p>
           </CardContent>
         </Card>
