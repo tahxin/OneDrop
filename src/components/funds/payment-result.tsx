@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 
@@ -18,6 +18,7 @@ export function PaymentResult({ outcome }: PaymentResultProps) {
   const tranId = searchParams.get("tran_id") ?? "";
   const valId = searchParams.get("val_id") ?? "";
   const sessionId = searchParams.get("session_id") ?? "";
+  const startedRef = useRef(false);
   const [state, setState] = useState<"checking" | "confirmed" | "failed">(
     outcome === "fail" ? "failed" : "checking",
   );
@@ -34,6 +35,8 @@ export function PaymentResult({ outcome }: PaymentResultProps) {
       setMessage("No transaction reference was returned by the payment gateway.");
       return;
     }
+    if (startedRef.current) return;
+    startedRef.current = true;
 
     async function validate() {
       try {
@@ -46,8 +49,13 @@ export function PaymentResult({ outcome }: PaymentResultProps) {
           }),
           auth: false,
         });
-        setState(response.success ? "confirmed" : "failed");
-        setMessage(response.message ?? "Payment status could not be determined.");
+        if (response.success) {
+          setState("confirmed");
+          setMessage(response.message ?? "Payment confirmed");
+        } else {
+          setState("failed");
+          setMessage(response.message ?? "Payment could not be verified.");
+        }
       } catch (error) {
         setState("failed");
         setMessage(error instanceof Error ? error.message : "Payment validation failed.");
