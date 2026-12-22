@@ -9,6 +9,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   Select,
   SelectContent,
@@ -31,17 +32,26 @@ import type { Role, User, UserStatus } from "@/lib/types";
 interface ListResponse {
   items: User[];
   total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export function UsersView() {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
-  async function load() {
+  async function load(nextPage = page) {
+    setLoading(true);
     try {
-      const response = await apiFetchRaw<ListResponse>("/api/admin/users?limit=50");
+      const response = await apiFetchRaw<ListResponse>(`/api/admin/users?page=${nextPage}&limit=20`);
       setUsers(response.items);
+      setTotal(response.total);
+      setTotalPages(response.totalPages);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Users could not be loaded");
     } finally {
@@ -50,8 +60,8 @@ export function UsersView() {
   }
 
   useEffect(() => {
-    void load();
-  }, []);
+    void load(page);
+  }, [page]);
 
   async function update(userId: string, field: "role" | "status", value: string) {
     try {
@@ -60,7 +70,7 @@ export function UsersView() {
         body: JSON.stringify({ [field]: value }),
       });
       toast.success(`User ${field} updated`);
-      await load();
+      await load(page);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Update failed");
     }
@@ -160,6 +170,14 @@ export function UsersView() {
               </TableBody>
             </Table>
           )}
+          {!loading ? (
+            <PaginationBar
+              page={page}
+              total={total}
+              totalPages={totalPages}
+              onPageChange={setPage}
+            />
+          ) : null}
         </Card>
       </div>
     </ProtectedRoute>

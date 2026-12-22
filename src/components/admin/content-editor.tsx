@@ -50,16 +50,19 @@ export function ContentEditor() {
     event.preventDefault();
     setSaving(true);
     try {
-      await Promise.all(
-        Object.entries(values).map(([key, value]) =>
-          apiFetchRaw(`/api/admin/site-contents/${key}`, {
-            method: "PATCH",
-            body: JSON.stringify({
-              value: key === "featuredItems" ? value.split("\n").filter(Boolean) : value,
-            }),
-          }),
-        ),
-      );
+      for (const [key, value] of Object.entries(values)) {
+        const payloadValue =
+          key === "featuredItems"
+            ? value
+                .split("\n")
+                .map((item) => item.trim())
+                .filter(Boolean)
+            : value.trim();
+        await apiFetchRaw(`/api/admin/site-contents/${key}`, {
+          method: "PATCH",
+          body: JSON.stringify({ value: payloadValue }),
+        });
+      }
       toast.success("Site content updated");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Save failed");

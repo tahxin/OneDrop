@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetchRaw } from "@/lib/api";
 import type { ContactMessage } from "@/lib/types";
@@ -16,17 +17,25 @@ import type { ContactMessage } from "@/lib/types";
 interface ListResponse {
   items: ContactMessage[];
   total: number;
+  page: number;
+  totalPages: number;
 }
 
 export function ContactInbox() {
   const [items, setItems] = useState<ContactMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
-  async function load() {
+  async function load(nextPage = page) {
+    setLoading(true);
     try {
-      const response = await apiFetchRaw<ListResponse>("/api/admin/contacts?limit=50");
+      const response = await apiFetchRaw<ListResponse>(`/api/admin/contacts?page=${nextPage}&limit=20`);
       setItems(response.items);
+      setTotal(response.total);
+      setTotalPages(response.totalPages);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Messages could not be loaded");
     } finally {
@@ -35,14 +44,14 @@ export function ContactInbox() {
   }
 
   useEffect(() => {
-    void load();
-  }, []);
+    void load(page);
+  }, [page]);
 
   async function markRead(id: string) {
     setBusyId(id);
     try {
       await apiFetchRaw(`/api/admin/contacts/${id}/read`, { method: "PATCH" });
-      await load();
+      await load(page);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update message");
     } finally {
@@ -55,7 +64,7 @@ export function ContactInbox() {
     try {
       await apiFetchRaw(`/api/admin/contacts/${id}`, { method: "DELETE" });
       toast.success("Message deleted");
-      await load();
+      await load(page);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not delete message");
     } finally {
@@ -115,6 +124,9 @@ export function ContactInbox() {
                 </CardContent>
               </Card>
             ))}
+            <Card>
+              <PaginationBar page={page} total={total} totalPages={totalPages} onPageChange={setPage} />
+            </Card>
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">

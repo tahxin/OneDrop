@@ -10,6 +10,7 @@ import { RequestDetailsDialog } from "@/components/donations/request-details-dia
 import { messageFrom } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   Select,
   SelectContent,
@@ -25,6 +26,8 @@ import type { DonationRequest } from "@/lib/types";
 interface ListResponse {
   items: DonationRequest[];
   total: number;
+  page: number;
+  totalPages: number;
 }
 
 export function ManageRequestsView() {
@@ -32,6 +35,9 @@ export function ManageRequestsView() {
   const [status, setStatus] = useState("all");
   const [district, setDistrict] = useState("all");
   const [bloodGroup, setBloodGroup] = useState("all");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
   const [selected, setSelected] = useState<DonationRequest | null>(null);
@@ -39,7 +45,7 @@ export function ManageRequestsView() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const params = new URLSearchParams({ limit: "50" });
+    const params = new URLSearchParams({ page: String(page), limit: "10" });
     if (status !== "all") params.set("status", status);
     if (district !== "all") params.set("district", district);
     if (bloodGroup !== "all") params.set("bloodGroup", bloodGroup);
@@ -49,12 +55,14 @@ export function ManageRequestsView() {
         `/api/donation-requests/all?${params.toString()}`,
       );
       setItems(response.items);
+      setTotal(response.total);
+      setTotalPages(response.totalPages);
     } catch (error) {
       toast.error(messageFrom(error));
     } finally {
       setLoading(false);
     }
-  }, [status, district, bloodGroup]);
+  }, [status, district, bloodGroup, page]);
 
   useEffect(() => {
     void load();
@@ -81,12 +89,18 @@ export function ManageRequestsView() {
       <div className="space-y-6">
         <PageHeader
           title="Manage donation requests"
-          description="Review all requests and move them through the donation workflow."
+          description="Filter requests and keep statuses accurate."
         />
 
         <Card className="p-4">
           <div className="grid gap-3 sm:grid-cols-3">
-            <Select value={status} onValueChange={(value) => setStatus(value ?? "all")}>
+            <Select
+              value={status}
+              onValueChange={(value) => {
+                setStatus(value ?? "all");
+                setPage(1);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
@@ -98,7 +112,13 @@ export function ManageRequestsView() {
                 <SelectItem value="canceled">Canceled</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={district} onValueChange={(value) => setDistrict(value ?? "all")}>
+            <Select
+              value={district}
+              onValueChange={(value) => {
+                setDistrict(value ?? "all");
+                setPage(1);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All districts" />
               </SelectTrigger>
@@ -111,7 +131,13 @@ export function ManageRequestsView() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={bloodGroup} onValueChange={(value) => setBloodGroup(value ?? "all")}>
+            <Select
+              value={bloodGroup}
+              onValueChange={(value) => {
+                setBloodGroup(value ?? "all");
+                setPage(1);
+              }}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="All blood groups" />
               </SelectTrigger>
@@ -189,6 +215,8 @@ export function ManageRequestsView() {
             No requests match these filters.
           </div>
         )}
+
+        <PaginationBar page={page} total={total} totalPages={totalPages} onPageChange={setPage} />
 
         <RequestDetailsDialog
           request={selected}

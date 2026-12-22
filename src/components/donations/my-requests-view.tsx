@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetchRaw } from "@/lib/api";
 import type { DonationRequest } from "@/lib/types";
@@ -40,6 +41,9 @@ interface ListResponse {
 export function MyRequestsView() {
   const [items, setItems] = useState<DonationRequest[]>([]);
   const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<DonationRequest | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -51,15 +55,18 @@ export function MyRequestsView() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const query = filter === "all" ? "?limit=50" : `?status=${filter}&limit=50`;
-      const response = await apiFetchRaw<ListResponse>(`/api/donation-requests/mine${query}`);
+      const params = new URLSearchParams({ page: String(page), limit: "10" });
+      if (filter !== "all") params.set("status", filter);
+      const response = await apiFetchRaw<ListResponse>(`/api/donation-requests/mine?${params.toString()}`);
       setItems(response.items);
+      setTotal(response.total);
+      setTotalPages(response.totalPages);
     } catch (error) {
       toast.error(messageFrom(error));
     } finally {
       setLoading(false);
     }
-  }, [filter]);
+  }, [filter, page]);
 
   useEffect(() => {
     void load();
@@ -102,7 +109,13 @@ export function MyRequestsView() {
         title="My donation requests"
         description="Track, edit and close requests you created."
         actions={
-          <Select value={filter} onValueChange={(value) => setFilter(value ?? "all")}>
+          <Select
+            value={filter}
+            onValueChange={(value) => {
+              setFilter(value ?? "all");
+              setPage(1);
+            }}
+          >
             <SelectTrigger className="w-40">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
@@ -194,6 +207,8 @@ export function MyRequestsView() {
           No requests found for this filter.
         </div>
       )}
+
+      <PaginationBar page={page} total={total} totalPages={totalPages} onPageChange={setPage} />
 
       <RequestDetailsDialog
         request={selected}

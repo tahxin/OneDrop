@@ -8,27 +8,37 @@ import { RequestCard } from "@/components/donations/request-card";
 import { RequestDetailsDialog } from "@/components/donations/request-details-dialog";
 import { messageFrom } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
+import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetchRaw } from "@/lib/api";
 import type { DonationRequest } from "@/lib/types";
 
 interface ListResponse {
   items: DonationRequest[];
+  total: number;
+  page: number;
+  totalPages: number;
 }
 
 export function DonatedListView() {
   const [items, setItems] = useState<DonationRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [selected, setSelected] = useState<DonationRequest | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
       try {
         const response = await apiFetchRaw<ListResponse>(
-          "/api/donation-requests/donated-by-me?limit=50",
+          `/api/donation-requests/donated-by-me?page=${page}&limit=10`,
         );
         setItems(response.items);
+        setTotal(response.total);
+        setTotalPages(response.totalPages);
       } catch (error) {
         toast.error(messageFrom(error));
       } finally {
@@ -36,7 +46,7 @@ export function DonatedListView() {
       }
     }
     void load();
-  }, []);
+  }, [page]);
 
   return (
     <div className="space-y-6">
@@ -73,14 +83,13 @@ export function DonatedListView() {
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">
-          You have not been assigned to any donation yet.
+          You haven&apos;t confirmed any donations yet.
         </div>
       )}
-      <RequestDetailsDialog
-        request={selected}
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-      />
+
+      <PaginationBar page={page} total={total} totalPages={totalPages} onPageChange={setPage} />
+
+      <RequestDetailsDialog request={selected} open={detailsOpen} onOpenChange={setDetailsOpen} />
     </div>
   );
 }
