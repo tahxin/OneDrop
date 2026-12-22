@@ -44,9 +44,11 @@ export function ProfileForm() {
     event.preventDefault();
     setSaving(true);
     try {
+      const payload: Record<string, string> = { name, bloodGroup, district, upazila };
+      if (avatar) payload.avatar = avatar;
       const response = await apiFetch<User>("/api/me", {
         method: "PATCH",
-        body: JSON.stringify({ name, bloodGroup, district, upazila, avatar }),
+        body: JSON.stringify(payload),
       });
       setUser(response.data);
       toast.success("Profile updated");

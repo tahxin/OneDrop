@@ -46,7 +46,7 @@ export function AvatarUploader({ value, onChange, name = "User" }: AvatarUploade
 
       const response = await apiFetch<{ url: string }>("/api/upload/avatar", {
         method: "POST",
-        body: JSON.stringify({ image: dataUrl }),
+        body: JSON.stringify({ image: dataUrl, name }),
       });
       onChange(response.data.url);
       toast.success(response.message ?? "Avatar uploaded");
