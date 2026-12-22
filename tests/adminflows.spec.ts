@@ -5,7 +5,9 @@ import {
   cardWithText,
   createRegisteredDonorContext,
   createRequestViaUI,
+  login,
   loginAsAdmin,
+  requestRow,
   uniqueSuffix,
 } from "./helpers";
 
@@ -24,13 +26,13 @@ test.describe("admin flows", () => {
     await expect(page.getByText("Total requests", { exact: true })).toBeVisible();
     await expect(page.getByText("Total funding", { exact: true })).toBeVisible();
 
-    for (const label of ["Manage requests", "Users", "Site content", "Messages"]) {
+    for (const label of ["All Blood Donation Request", "All Users", "Site Content", "Messages"]) {
       await expect(page.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
 
-    await page.getByRole("link", { name: "Users", exact: true }).click();
-    await expect(page).toHaveURL(/\/dashboard\/users$/);
-    await expect(page.getByRole("heading", { name: "User management" })).toBeVisible();
+    await page.getByRole("link", { name: "All Users", exact: true }).click();
+    await expect(page).toHaveURL(/\/dashboard\/all-users$/);
+    await expect(page.getByRole("heading", { name: "All users" })).toBeVisible();
   });
 
   test("admin can promote, block, unblock, and demote a donor", async ({ browser }) => {
@@ -41,24 +43,32 @@ test.describe("admin flows", () => {
     const adminContext = await browser.newContext();
     const page = await adminContext.newPage();
     await loginAsAdmin(page);
-    await page.goto("/dashboard/users");
-    await expect(page.getByRole("heading", { name: "User management" })).toBeVisible();
+    await page.goto("/dashboard/all-users");
+    await expect(page.getByRole("heading", { name: "All users" })).toBeVisible();
 
-    const row = page.getByRole("row").filter({ hasText: donor.email });
-    await expect(row).toBeVisible();
+    const row = () => page.getByRole("row").filter({ hasText: donor.email });
+    await expect(row()).toBeVisible();
 
-    const roleSelect = () => row.locator('[data-slot="select-trigger"]').nth(0);
-    const statusSelect = () => row.locator('[data-slot="select-trigger"]').nth(1);
+    await row().getByRole("button", { name: "Make Volunteer" }).click();
+    await expect(page.getByText("User role updated").first()).toBeVisible();
+    await expect(row().getByText("volunteer", { exact: true })).toBeVisible();
 
-    await roleSelect().click();
-    await page.getByRole("option", { name: /^volunteer$/i }).click();
-    await expect(page.getByText("User role updated")).toBeVisible();
-    await expect(roleSelect()).toContainText(/volunteer/i);
+    await row().getByRole("button", { name: "Make Admin" }).click();
+    await expect(page.getByText("User role updated").first()).toBeVisible();
+    await expect(row().getByText("admin", { exact: true })).toBeVisible();
 
-    await statusSelect().click();
-    await page.getByRole("option", { name: /^blocked$/i }).click();
-    await expect(page.getByText("User status updated")).toBeVisible();
-    await expect(statusSelect()).toContainText(/blocked/i);
+    await row().getByRole("button", { name: "Make Donor" }).click();
+    await expect(page.getByText("User role updated").first()).toBeVisible();
+    await expect(row().getByText("donor", { exact: true })).toBeVisible();
+
+    await row().getByRole("button", { name: "Block" }).click();
+    await expect(page.getByText("User status updated").first()).toBeVisible();
+    await expect(row().getByText("blocked", { exact: true })).toBeVisible();
+
+    // Filter by blocked status and confirm the request filter is applied.
+    await page.locator('[data-slot="select-trigger"]').first().click();
+    await page.getByRole("option", { name: /^Blocked$/i }).click();
+    await expect(row()).toBeVisible();
 
     const donorLoginContext = await browser.newContext();
     const donorLoginPage = await donorLoginContext.newPage();
@@ -66,18 +76,15 @@ test.describe("admin flows", () => {
     await donorLoginPage.locator("#login-email").fill(donor.email);
     await donorLoginPage.locator("#login-password").fill(donor.password);
     await donorLoginPage.getByRole("button", { name: "Sign in" }).click();
-    await expect(donorLoginPage.getByText(/blocked/i)).toBeVisible();
+    await expect(donorLoginPage.getByText(/blocked/i).first()).toBeVisible();
     await expect(donorLoginPage).toHaveURL(/\/login$/);
 
-    await statusSelect().click();
-    await page.getByRole("option", { name: /^active$/i }).click();
-    await expect(page.getByText("User status updated")).toBeVisible();
-    await expect(statusSelect()).toContainText(/active/i);
+    await row().getByRole("button", { name: "Unblock" }).click();
+    await expect(page.getByText("User status updated").first()).toBeVisible();
 
-    await roleSelect().click();
-    await page.getByRole("option", { name: /^donor$/i }).click();
-    await expect(page.getByText("User role updated")).toBeVisible();
-    await expect(roleSelect()).toContainText(/donor/i);
+    await page.locator('[data-slot="select-trigger"]').first().click();
+    await page.getByRole("option", { name: /^All statuses$/i }).click();
+    await expect(row().getByText("active", { exact: true })).toBeVisible();
 
     await donorLoginPage.locator("#login-password").fill(donor.password);
     await donorLoginPage.getByRole("button", { name: "Sign in" }).click();
@@ -88,7 +95,7 @@ test.describe("admin flows", () => {
     await adminContext.close();
   });
 
-  test("admin can start, complete, and filter a donation request", async ({ browser }) => {
+  test("admin can filter, complete, view, and delete any donation request", async ({ browser }) => {
     const ownerContext = await createRegisteredDonorContext(browser);
     const request = await createRequestViaUI(ownerContext.page, {
       bloodGroup: "B+",
@@ -97,36 +104,117 @@ test.describe("admin flows", () => {
     });
     await ownerContext.context.close();
 
+    const donorContext = await createRegisteredDonorContext(browser);
+    const donorPage = donorContext.page;
+    await donorPage.goto(
+      "/donation-requests?district=Barishal&upazila=Bakerganj&bloodGroup=B%2B",
+    );
+    const publicCard = cardWithText(donorPage, request.recipientName);
+    await expect(publicCard).toBeVisible();
+    await publicCard.getByRole("link", { name: "View", exact: true }).click();
+    await expect(donorPage.getByRole("heading", { name: request.recipientName })).toBeVisible();
+    await donorPage.getByRole("button", { name: "Donate", exact: true }).click();
+    const dialog = donorPage.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Confirm donation" }).click();
+    await expect(donorPage.getByText("In progress", { exact: true })).toBeVisible();
+
     const adminContext = await browser.newContext();
     const page = await adminContext.newPage();
     await loginAsAdmin(page);
-    await page.goto("/dashboard/requests");
-    await expect(page.getByRole("heading", { name: "Manage donation requests" })).toBeVisible();
+    await page.goto("/dashboard/all-blood-donation-request");
+    await expect(
+      page.getByRole("heading", { name: "All blood donation requests" }),
+    ).toBeVisible();
 
-    const card = () => cardWithText(page, request.recipientName);
-    await expect(card()).toBeVisible();
-    await expect(card().getByText("Pending", { exact: true })).toBeVisible();
+    const row = () => requestRow(page, request.recipientName);
+    await expect(row()).toBeVisible();
+    await expect(row().getByText("In progress", { exact: true })).toBeVisible();
+    await expect(row().getByText(donorContext.donor.name, { exact: true })).toBeVisible();
+    await expect(row().getByText(donorContext.donor.email, { exact: true })).toBeVisible();
 
-    await card().getByRole("button", { name: "Start donation" }).click();
-    await expect(page.getByText("Status updated")).toBeVisible();
-    await expect(card().getByText("In progress", { exact: true })).toBeVisible();
-
-    await card().getByRole("button", { name: "Mark done" }).click();
-    await expect(card().getByText("Completed", { exact: true })).toBeVisible();
+    await row().getByRole("button", { name: "Done" }).click();
+    await expect(page.getByText("Status updated").first()).toBeVisible();
+    await expect(row().getByText("Completed", { exact: true })).toBeVisible();
 
     // Filter the list to completed requests and confirm this request is shown.
     await page.locator('[data-slot="select-trigger"]').first().click();
     await page.getByRole("option", { name: /^Completed$/i }).click();
-    await expect(page).toHaveURL(/\/dashboard\/requests$/);
-    await expect(card()).toBeVisible();
-    await expect(card().getByText("Completed", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/dashboard\/all-blood-donation-request$/);
+    await expect(row()).toBeVisible();
+    await expect(row().getByText("Completed", { exact: true })).toBeVisible();
 
-    await card().getByRole("button", { name: "Details" }).click();
-    const details = page.getByRole("dialog");
-    await expect(details.getByRole("heading", { name: "Donation request details" })).toBeVisible();
-    await expect(details.getByText(request.recipientName, { exact: true })).toBeVisible();
+    await row().getByRole("link", { name: "View", exact: true }).click();
+    await expect(page).toHaveURL(/\/donation-requests\/[a-f0-9]+$/);
+    await expect(page.getByRole("heading", { name: request.recipientName })).toBeVisible();
+    await expect(page.getByText(request.hospitalName, { exact: true })).toBeVisible();
+
+    await page.goto("/dashboard/all-blood-donation-request");
+    await requestRow(page, request.recipientName)
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect(page.getByRole("heading", { name: "Delete this request?" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete request" }).click();
+    await expect(page.getByText("Request deleted").first()).toBeVisible();
+    await expect(page.getByText(request.recipientName, { exact: true })).toHaveCount(0);
 
     await adminContext.close();
+    await donorContext.context.close();
+  });
+
+  test("volunteer can view, filter, and update status but cannot edit or delete", async ({
+    browser,
+  }) => {
+    const ownerContext = await createRegisteredDonorContext(browser);
+    const request = await createRequestViaUI(ownerContext.page, {
+      bloodGroup: "O+",
+      district: "Khulna",
+      upazila: "Dighalia",
+    });
+    await ownerContext.context.close();
+
+    const donorContext = await createRegisteredDonorContext(browser);
+    const donorPage = donorContext.page;
+    await donorPage.goto(
+      "/donation-requests?district=Khulna&upazila=Dighalia&bloodGroup=O%2B",
+    );
+    const publicCard = cardWithText(donorPage, request.recipientName);
+    await expect(publicCard).toBeVisible();
+    await publicCard.getByRole("link", { name: "View", exact: true }).click();
+    await donorPage.getByRole("button", { name: "Donate", exact: true }).click();
+    await donorPage.getByRole("dialog").getByRole("button", { name: "Confirm donation" }).click();
+    await expect(donorPage.getByText("In progress", { exact: true })).toBeVisible();
+
+    const adminContext = await browser.newContext();
+    const adminPage = await adminContext.newPage();
+    await loginAsAdmin(adminPage);
+    await adminPage.goto("/dashboard/all-users");
+    const userRow = () => adminPage.getByRole("row").filter({ hasText: donorContext.donor.email });
+    await expect(userRow()).toBeVisible();
+    await userRow().getByRole("button", { name: "Make Volunteer" }).click();
+    await expect(adminPage.getByText("User role updated").first()).toBeVisible();
+    await adminContext.close();
+    await donorContext.context.close();
+
+    const volunteerContext = await browser.newContext();
+    const volunteerPage = await volunteerContext.newPage();
+    await login(volunteerPage, donorContext.donor.email, donorContext.donor.password);
+    await volunteerPage.goto("/dashboard/all-blood-donation-request");
+    await expect(
+      volunteerPage.getByRole("heading", { name: "All blood donation requests" }),
+    ).toBeVisible();
+
+    const row = () => requestRow(volunteerPage, request.recipientName);
+    await expect(row()).toBeVisible();
+    await expect(row().getByRole("link", { name: "View", exact: true })).toHaveCount(0);
+    await expect(row().getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
+    await expect(row().getByRole("button", { name: "Delete" })).toHaveCount(0);
+    await expect(row().getByRole("button", { name: "Done" })).toBeVisible();
+
+    await row().getByRole("button", { name: "Done" }).click();
+    await expect(volunteerPage.getByText("Status updated").first()).toBeVisible();
+    await expect(row().getByText("Completed", { exact: true })).toBeVisible();
+
+    await volunteerContext.close();
   });
 
   test("admin can edit site content and see it on the public home page", async ({ page }) => {

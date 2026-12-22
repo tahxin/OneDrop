@@ -50,7 +50,7 @@ export function adminCredentialsAvailable(): boolean {
 }
 
 export async function selectOption(page: Page, triggerId: string, optionName: string) {
-  const trigger = page.locator(`#${triggerId}`);
+  const trigger = page.locator(`#${triggerId}:visible`).first();
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
   const option = page.getByRole("option", { name: optionName, exact: true });
@@ -60,6 +60,10 @@ export async function selectOption(page: Page, triggerId: string, optionName: st
 
 export function cardWithText(page: Page, text: string): Locator {
   return page.locator('[data-slot="card"]').filter({ hasText: text }).first();
+}
+
+export function requestRow(page: Page, text: string): Locator {
+  return page.getByRole("row").filter({ hasText: text }).first();
 }
 
 export async function fillRegistrationForm(
@@ -77,11 +81,11 @@ export async function fillRegistrationForm(
     ...overrides,
   };
 
-  await expect(page.locator("#register-name")).toBeVisible();
-  await page.locator("#register-name").fill(donor.name);
-  await page.locator("#register-email").fill(donor.email);
-  await page.locator("#register-password").fill(donor.password);
-  await page.locator("#register-confirm").fill(donor.password);
+  await expect(page.locator("#register-name:visible")).toHaveCount(1);
+  await page.locator("#register-name:visible").fill(donor.name);
+  await page.locator("#register-email:visible").fill(donor.email);
+  await page.locator("#register-password:visible").fill(donor.password);
+  await page.locator("#register-confirm:visible").fill(donor.password);
   await selectOption(page, "register-blood", donor.bloodGroup);
   await selectOption(page, "register-district", donor.district);
   await selectOption(page, "register-upazila", donor.upazila);
@@ -123,7 +127,7 @@ export async function loginAsAdmin(page: Page) {
 
 export async function signOutViaAccountMenu(page: Page) {
   await page.getByRole("button", { name: "Open account menu" }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  await page.getByRole("menuitem", { name: "Logout" }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("link", { name: "Log in" })).toBeVisible();
 }
@@ -146,20 +150,21 @@ export async function createRequestViaUI(
     ...overrides,
   };
 
-  await page.goto("/dashboard/create-request");
+  await page.goto("/dashboard/create-donation-request");
   await expect(page.getByRole("heading", { name: "Create a donation request" })).toBeVisible();
-  await page.locator("#recipient-name").fill(request.recipientName);
+  await expect(page.locator("#recipient-name:visible")).toHaveCount(1);
+  await page.locator("#recipient-name:visible").fill(request.recipientName);
   await selectOption(page, "request-blood", request.bloodGroup);
   await selectOption(page, "request-district", request.district);
   await selectOption(page, "request-upazila", request.upazila);
-  await page.locator("#hospital").fill(request.hospitalName);
-  await page.locator("#full-address").fill(request.fullAddress);
-  await page.locator("#donation-date").fill(request.donationDate);
-  await page.locator("#donation-time").fill(request.donationTime);
-  await page.locator("#request-message").fill(request.requestMessage);
-  await page.getByRole("button", { name: "Publish request" }).click();
+  await page.locator("#hospital:visible").fill(request.hospitalName);
+  await page.locator("#full-address:visible").fill(request.fullAddress);
+  await page.locator("#donation-date:visible").fill(request.donationDate);
+  await page.locator("#donation-time:visible").fill(request.donationTime);
+  await page.locator("#request-message:visible").fill(request.requestMessage);
+  await page.getByRole("button", { name: "Submit request" }).click();
 
-  await expect(page).toHaveURL(/\/dashboard\/my-requests/);
+  await expect(page).toHaveURL(/\/dashboard\/my-donation-requests$/);
   await expect(page.getByText(request.recipientName, { exact: true })).toBeVisible();
   return request;
 }
