@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { API_URL } from "./helpers";
+
 test("home page loads", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.ok()).toBeTruthy();
@@ -28,7 +30,7 @@ test("login page loads", async ({ page }) => {
 });
 
 test("backend health endpoint responds", async ({ request }) => {
-  const response = await request.get("http://localhost:5000/api/health");
+  const response = await request.get(`${API_URL}/api/health`);
   expect(response.ok()).toBeTruthy();
   const body = await response.json();
   expect(body.success).toBe(true);
