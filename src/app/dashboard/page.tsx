@@ -4,6 +4,8 @@ export const metadata = {
   title: "Dashboard | OneDrop",
 };
 
+export const instant = false;
+
 export default function DashboardPage() {
   return <DashboardOverview />;
 }
