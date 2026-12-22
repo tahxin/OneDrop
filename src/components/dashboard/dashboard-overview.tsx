@@ -295,7 +295,22 @@ function DonorDashboard() {
             <LinkButton href="/dashboard/my-donation-requests">View my all request</LinkButton>
           </div>
         </section>
-      ) : null}
+      ) : (
+        <Card>
+          <CardHeader className="space-y-1.5">
+            <CardTitle>No donation requests yet</CardTitle>
+            <CardDescription>
+              When you create a donation request it will appear here. Start one now to get help
+              from nearby donors.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LinkButton href="/dashboard/my-donation-requests" variant="outline">
+              Go to My Donation Requests
+            </LinkButton>
+          </CardContent>
+        </Card>
+      )}
 
       <Dialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
         <DialogContent>
