@@ -105,16 +105,16 @@ export function SiteHeader() {
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => router.push("/dashboard")}>
+                <DropdownMenuItem onClick={() => router.push("/dashboard")}>
                   <LayoutDashboard className="size-4" />
                   Dashboard
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => router.push("/dashboard/profile")}>
+                <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
                   <UserRound className="size-4" />
                   Profile
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                <DropdownMenuItem onClick={() => void handleSignOut()}>
                   <LogOut className="size-4" />
                   Sign out
                 </DropdownMenuItem>
@@ -140,27 +140,27 @@ export function SiteHeader() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {navItems.map((item) => (
-                <DropdownMenuItem key={item.href} onSelect={() => router.push(item.href)}>
+                <DropdownMenuItem key={item.href} onClick={() => router.push(item.href)}>
                   {item.label}
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
               {user ? (
                 <>
-                  <DropdownMenuItem onSelect={() => router.push("/dashboard")}>
+                  <DropdownMenuItem onClick={() => router.push("/dashboard")}>
                     Dashboard
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push("/dashboard/profile")}>
+                  <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
                     Profile
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => void handleSignOut()}>
+                  <DropdownMenuItem onClick={() => void handleSignOut()}>
                     Sign out
                   </DropdownMenuItem>
                 </>
               ) : (
                 <>
-                  <DropdownMenuItem onSelect={() => router.push("/login")}>Log in</DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => router.push("/register")}>
+                  <DropdownMenuItem onClick={() => router.push("/login")}>Log in</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => router.push("/register")}>
                     Join as a donor
                   </DropdownMenuItem>
                 </>
