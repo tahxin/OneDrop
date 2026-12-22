@@ -154,16 +154,18 @@ export function MyRequestsView() {
                   >
                     Details
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setEditing(request);
-                      setEditOpen(true);
-                    }}
-                  >
-                    Edit
-                  </Button>
+                  {request.status !== "done" && request.status !== "canceled" ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditing(request);
+                        setEditOpen(true);
+                      }}
+                    >
+                      Edit
+                    </Button>
+                  ) : null}
                   {request.status === "pending" ? (
                     <Button
                       size="sm"
