@@ -11,7 +11,7 @@ import {
 } from "react";
 
 import { apiFetch } from "@/lib/api";
-import { authClient, clearJwt, getJwt, syncJwt } from "@/lib/auth-client";
+import { authClient, clearAuthTokens, getJwt, syncJwt } from "@/lib/auth-client";
 import type { User } from "@/lib/types";
 
 interface SignInInput {
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await apiFetch<User>("/api/me");
       setUser(response.data);
     } catch {
-      clearJwt();
+      clearAuthTokens();
       setUser(null);
     } finally {
       setLoading(false);
@@ -100,9 +100,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    await authClient.signOut();
-    clearJwt();
-    setUser(null);
+    try {
+      await authClient.signOut();
+    } finally {
+      clearAuthTokens();
+      setUser(null);
+    }
   }, []);
 
   const value = useMemo<AuthContextValue>(

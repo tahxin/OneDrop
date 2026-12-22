@@ -1,7 +1,5 @@
-import { getJwt } from "./auth-client";
+import { clearAuthTokens, getJwt } from "./auth-client";
 import type { ApiEnvelope } from "./types";
-
-const JWT_KEY = "onedrop_jwt";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
@@ -47,7 +45,7 @@ export async function apiFetchRaw<T>(
 
   if (!response.ok) {
     if (response.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem(JWT_KEY);
+      clearAuthTokens();
       const pathName = window.location.pathname;
       const isAuthPage = pathName === "/login" || pathName === "/register";
       if (!isAuthPage) {
