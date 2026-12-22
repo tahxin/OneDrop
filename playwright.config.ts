@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  globalSetup: "./tests/global-setup.ts",
   timeout: 30_000,
   retries: 0,
   // The suite exercises shared MongoDB-backed flows (admin content, requests, users).
