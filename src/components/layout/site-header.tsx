@@ -41,7 +41,9 @@ export function SiteHeader() {
 
   async function handleSignOut() {
     await signOut();
-    router.push("/");
+    // Full navigation avoids ProtectedRoute racing to /login while the
+    // dashboard unmounts after the user is cleared.
+    window.location.replace("/");
   }
 
   return (
