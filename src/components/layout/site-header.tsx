@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -95,12 +96,14 @@ export function SiteHeader() {
                 <span className="hidden max-w-28 truncate text-[0.88rem] sm:inline">{user.name}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
-                  <div className="truncate">{user.name}</div>
-                  <div className="truncate text-xs font-normal text-muted-foreground">
-                    {user.email}
-                  </div>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>
+                    <div className="truncate">{user.name}</div>
+                    <div className="truncate text-xs font-normal text-muted-foreground">
+                      {user.email}
+                    </div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => router.push("/dashboard")}>
                   <LayoutDashboard className="size-4" />
