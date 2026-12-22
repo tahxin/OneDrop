@@ -3,10 +3,11 @@
 > **Assignment-10_CAT_0002 · Next.js 16 App Router frontend**
 
 > [!WARNING]
-> The app is deployed and Vercel env vars are configured, but the backend is still missing
-> `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD` (funding uses sandbox/mock fallback until
-> they are added). **You must still personally verify MongoDB Atlas** and complete production
-> checks. See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
+> The live backend currently returns `500 FUNCTION_INVOCATION_FAILED` on Vercel, so the deployed
+> app cannot be fully verified yet. Check Vercel backend logs/env vars and MongoDB Atlas network
+> access. Payment gateway credentials are also missing (`STRIPE_SECRET_KEY` recommended; funding
+> uses mock fallback until added). **You must personally verify MongoDB Atlas.** See
+> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 
