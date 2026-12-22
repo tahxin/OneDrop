@@ -3,6 +3,9 @@
 The client is deployed at <https://onedrop-hazel.vercel.app/> from
 <https://github.com/tahxin/OneDrop>.
 
+The live backend currently returns `500 FUNCTION_INVOCATION_FAILED`, so deployed end-to-end
+verification is blocked until backend Vercel env/logs and MongoDB Atlas access are fixed.
+
 Configured in Vercel:
 
 ```env
