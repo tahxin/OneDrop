@@ -61,8 +61,8 @@ export interface Fund {
   userName: string;
   amount: number;
   date: string;
-  paymentStatus: string;
-  transactionId: string;
+  paymentStatus: "pending" | "success" | "failed" | string;
+  transactionId?: string;
 }
 
 export interface SiteContent {

@@ -76,6 +76,10 @@ export function EditRequestDialog({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!request) return;
+    if (!form.recipientDistrict || !form.recipientUpazila) {
+      toast.error("Please select a district and upazila");
+      return;
+    }
     setSaving(true);
     try {
       await apiFetch<DonationRequest>(`/api/donation-requests/${request.id}`, {

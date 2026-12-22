@@ -155,7 +155,12 @@ export function SiteHeader() {
                   </DropdownMenuItem>
                 </>
               ) : (
-                <DropdownMenuItem onSelect={() => router.push("/login")}>Log in</DropdownMenuItem>
+                <>
+                  <DropdownMenuItem onSelect={() => router.push("/login")}>Log in</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => router.push("/register")}>
+                    Join as a donor
+                  </DropdownMenuItem>
+                </>
               )}
             </DropdownMenuContent>
           </DropdownMenu>

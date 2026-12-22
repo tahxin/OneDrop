@@ -45,6 +45,10 @@ export function CreateRequestForm() {
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!district || !upazila) {
+      toast.error("Please select a district and upazila");
+      return;
+    }
     setSubmitting(true);
     try {
       await apiFetch<DonationRequest>("/api/donation-requests", {

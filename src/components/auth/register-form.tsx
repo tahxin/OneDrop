@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,7 +23,11 @@ import { bloodGroups, districts, getUpazilas } from "@/lib/locations";
 
 export function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user, loading, signUp } = useAuth();
+  const rawRedirect = searchParams.get("redirect") ?? "/dashboard";
+  const redirect =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/dashboard";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,8 +39,8 @@ export function RegisterForm() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) router.replace("/dashboard");
-  }, [loading, user, router]);
+    if (!loading && user) router.replace(redirect);
+  }, [loading, user, redirect, router]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -44,12 +48,16 @@ export function RegisterForm() {
       toast.error("Passwords do not match");
       return;
     }
+    if (!district || !upazila) {
+      toast.error("Please select your district and upazila");
+      return;
+    }
 
     setSubmitting(true);
     try {
       await signUp({ name, email, password, bloodGroup, district, upazila, avatar });
       toast.success("Account created. Welcome to OneDrop!");
-      router.replace("/dashboard");
+      router.replace(redirect);
     } catch (error) {
       toast.error(messageFrom(error));
     } finally {
@@ -188,7 +196,10 @@ export function RegisterForm() {
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             Already registered?{" "}
-            <Link className="font-medium text-primary hover:underline" href="/login">
+            <Link
+              className="font-medium text-primary hover:underline"
+              href={redirect !== "/dashboard" ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
+            >
               Sign in
             </Link>
           </p>

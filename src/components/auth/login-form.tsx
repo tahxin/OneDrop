@@ -85,7 +85,10 @@ export function LoginForm() {
         </form>
         <p className="mt-5 text-center text-sm text-muted-foreground">
           New here?{" "}
-          <Link className="font-medium text-primary hover:underline" href="/register">
+          <Link
+            className="font-medium text-primary hover:underline"
+            href={redirect !== "/dashboard" ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"}
+          >
             Create a donor account
           </Link>
         </p>

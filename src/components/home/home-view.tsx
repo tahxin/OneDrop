@@ -264,10 +264,10 @@ export function HomeView() {
                   <LinkButton
                     size="sm"
                     variant="ghost"
-                    href="/donation-requests"
+                    href={`/donation-requests?bloodGroup=${encodeURIComponent(request.bloodGroup)}&district=${encodeURIComponent(request.district)}&upazila=${encodeURIComponent(request.upazila)}`}
                     className="px-0 text-foreground hover:bg-transparent hover:text-primary"
                   >
-                    See details
+                    View request
                     <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </LinkButton>
                 </CardContent>
