@@ -93,6 +93,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 
 - [x] Run `npm.cmd run build`.
 - [x] Run `npm.cmd run lint` with Oxlint.
+- [x] Add Playwright end-to-end userflow and adminflow specs and run them locally.
 - [x] Confirm all 20 app routes are generated successfully.
 - [x] Commit atomic changes with descriptive messages.
 - [~] Vercel env vars configured (`NEXT_PUBLIC_API_URL` set). Backend still missing

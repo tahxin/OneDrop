@@ -68,6 +68,22 @@ Open <http://localhost:3000>.
 - `npm.cmd run build` — production build
 - `npm.cmd run start` — serve the production build
 - `npm.cmd run lint` — Oxlint correctness check
+- `npm.cmd run test:e2e` — Playwright userflow and adminflow tests (requires local frontend + backend)
+
+## End-to-end tests
+
+Start the local backend (`http://localhost:5000`) and frontend (`http://localhost:3000`), then run:
+
+```powershell
+$env:E2E_ADMIN_EMAIL = "<seeded admin email>"
+$env:E2E_ADMIN_PASSWORD = "<seeded admin password>"
+npm.cmd run test:e2e
+```
+
+The suite covers public browsing/search, registration, login and session restore, profile updates,
+request create/edit/cancel/delete, donating, donor search, mocked funding result states, and admin
+user/request/content/contact flows. Admin specs skip automatically when the E2E admin credentials are
+not set. Override targets with `E2E_BASE_URL` and `E2E_API_URL` if needed.
 
 ## Environment variables
 
@@ -81,7 +97,7 @@ MongoDB, BetterAuth, ImageBB, Stripe/SSLCommerz and LLM keys live **only** in th
 
 `next`, `react`, `react-dom`, `better-auth`, `@base-ui/react`, `tailwindcss`, `framer-motion`,
 `recharts`, `lucide-react`, `sonner`, `class-variance-authority`, `cn`, `next-themes`,
-`tw-animate-css`, `typescript`, `oxlint`.
+`tw-animate-css`, `typescript`, `oxlint`, `@playwright/test`.
 
 ## Architecture notes
 
