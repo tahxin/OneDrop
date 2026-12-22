@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,9 +6,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Droplets, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 
-import { useAuth } from "@/components/providers/auth-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,14 +19,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiFetch, apiFetchRaw } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { bloodGroups, districts, getUpazilas } from "@/lib/locations";
 import type { PublicDonation } from "@/lib/types";
 
 export function DonationSearchView() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useAuth();
   const query = searchParams.toString();
 
   const [district, setDistrict] = useState("");
@@ -34,7 +33,6 @@ export function DonationSearchView() {
   const [bloodGroup, setBloodGroup] = useState("");
   const [items, setItems] = useState<PublicDonation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState("");
 
   useEffect(() => {
     setDistrict(searchParams.get("district") ?? "");
@@ -67,25 +65,6 @@ export function DonationSearchView() {
     if (upazila) params.set("upazila", upazila);
     if (bloodGroup) params.set("bloodGroup", bloodGroup);
     router.replace(`/donation-requests${params.size ? `?${params.toString()}` : ""}`);
-  }
-
-  async function donate(id: string) {
-    if (!user) {
-      const target = `/donation-requests${query ? `?${query}` : ""}`;
-      router.push(`/login?redirect=${encodeURIComponent(target)}`);
-      return;
-    }
-
-    setBusyId(id);
-    try {
-      await apiFetchRaw(`/api/donation-requests/${id}/donate`, { method: "POST" });
-      toast.success("You were assigned as donor. Check your dashboard.");
-      router.push("/dashboard/donations");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Donation could not be recorded");
-    } finally {
-      setBusyId("");
-    }
   }
 
   return (
@@ -197,14 +176,13 @@ export function DonationSearchView() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">Preferred time: {item.time}</p>
-                <Button
+                <LinkButton
                   className="mt-4 w-full"
                   size="sm"
-                  disabled={busyId === item.id}
-                  onClick={() => void donate(item.id)}
+                  href={`/donation-requests/${item.id}`}
                 >
-                  I can donate
-                </Button>
+                  View
+                </LinkButton>
               </CardContent>
             </Card>
           ))}
@@ -219,10 +197,14 @@ export function DonationSearchView() {
 
       <p className="text-center text-sm text-muted-foreground">
         Want to request blood?{" "}
-        <Link className="font-medium text-primary hover:underline" href="/dashboard/create-request">
+        <Link
+          className="font-medium text-primary hover:underline"
+          href="/dashboard/create-donation-request"
+        >
           Create a request
         </Link>
       </p>
     </div>
   );
 }
+

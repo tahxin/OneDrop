@@ -31,7 +31,7 @@ export function CreateRequestForm() {
   const [upazila, setUpazila] = useState("");
   const [hospitalName, setHospitalName] = useState("");
   const [fullAddress, setFullAddress] = useState("");
-  const [bloodGroup, setBloodGroup] = useState("O+");
+  const [bloodGroup, setBloodGroup] = useState(user?.bloodGroup ?? "O+");
   const [donationDate, setDonationDate] = useState("");
   const [donationTime, setDonationTime] = useState("");
   const [requestMessage, setRequestMessage] = useState("");
@@ -40,8 +40,7 @@ export function CreateRequestForm() {
 
   useEffect(() => {
     setMinDate(new Date().toISOString().slice(0, 10));
-    if (user) setBloodGroup(user.bloodGroup);
-  }, [user]);
+  }, []);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -65,8 +64,8 @@ export function CreateRequestForm() {
           requestMessage,
         }),
       });
-      toast.success("Donation request published");
-      router.push("/dashboard/my-requests");
+      toast.success("Donation request submitted");
+      router.push("/dashboard/my-donation-requests");
     } catch (error) {
       toast.error(messageFrom(error));
     } finally {
@@ -89,6 +88,14 @@ export function CreateRequestForm() {
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
+                <Label htmlFor="requester-name">Requester name</Label>
+                <Input id="requester-name" value={user?.name ?? ""} readOnly />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="requester-email">Requester email</Label>
+                <Input id="requester-email" value={user?.email ?? ""} readOnly />
+              </div>
+              <div className="space-y-2">
                 <Label htmlFor="recipient-name">Recipient name</Label>
                 <Input
                   id="recipient-name"
@@ -100,7 +107,7 @@ export function CreateRequestForm() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="request-blood">Blood group needed</Label>
+                <Label htmlFor="request-blood">Blood group</Label>
                 <Select
                   value={bloodGroup}
                   onValueChange={(value) => setBloodGroup(value ?? "O+")}
@@ -118,7 +125,7 @@ export function CreateRequestForm() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="request-district">District</Label>
+                <Label htmlFor="request-district">Recipient district</Label>
                 <Select
                   value={district}
                   onValueChange={(value) => {
@@ -139,7 +146,7 @@ export function CreateRequestForm() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="request-upazila">Upazila</Label>
+                <Label htmlFor="request-upazila">Recipient upazila</Label>
                 <Select
                   value={upazila}
                   onValueChange={(value) => setUpazila(value ?? "")}
@@ -216,7 +223,7 @@ export function CreateRequestForm() {
             </div>
             <Button type="submit" disabled={submitting}>
               {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
-              Publish request
+              Submit request
             </Button>
           </form>
         </CardContent>

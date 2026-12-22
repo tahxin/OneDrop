@@ -3,8 +3,7 @@ import { DM_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 import { ChatbotWidget } from "@/components/chat/chatbot-widget";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { AppFrame } from "@/components/layout/app-frame";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -34,9 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         <AuthProvider>
-          <SiteHeader />
-          {children}
-          <SiteFooter />
+          <AppFrame>{children}</AppFrame>
           <ChatbotWidget />
           <Toaster />
         </AuthProvider>

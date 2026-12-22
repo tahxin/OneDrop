@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Droplets, LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { Droplets, LayoutDashboard, LogOut, Menu } from "lucide-react";
 
 import { useAuth } from "@/components/providers/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -15,7 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LinkButton } from "@/components/ui/link-button";
 
 function initials(name: string) {
   return name
@@ -27,13 +26,8 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/donation-requests", label: "Find a request" },
-  { href: "/search", label: "Search donors" },
-  { href: "/funds", label: "Funding" },
-  { href: "/contact", label: "Contact" },
-] as const;
+const navLinkClass =
+  "text-[0.92rem] text-muted-foreground transition-colors hover:text-foreground";
 
 export function SiteHeader() {
   const { user, signOut } = useAuth();
@@ -57,31 +51,18 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              className="text-[0.92rem] text-muted-foreground transition-colors hover:text-foreground"
-              href={item.href}
-            >
-              {item.label}
-            </Link>
-          ))}
+          <Link className={navLinkClass} href="/donation-requests">
+            Donation Requests
+          </Link>
           {user ? (
-            <>
-              <Link
-                className="text-[0.92rem] font-medium text-foreground transition-colors hover:text-primary"
-                href="/dashboard"
-              >
-                Dashboard
-              </Link>
-              <Link
-                className="text-[0.92rem] text-muted-foreground transition-colors hover:text-foreground"
-                href="/dashboard/profile"
-              >
-                Profile
-              </Link>
-            </>
-          ) : null}
+            <Link className={navLinkClass} href="/funds">
+              Funding
+            </Link>
+          ) : (
+            <Link className="text-[0.92rem] font-medium text-foreground hover:text-primary" href="/login">
+              Log in
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -111,27 +92,13 @@ export function SiteHeader() {
                   <LayoutDashboard className="size-4" />
                   Dashboard
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
-                  <UserRound className="size-4" />
-                  Profile
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => void handleSignOut()}>
                   <LogOut className="size-4" />
-                  Sign out
+                  Logout
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <>
-              <LinkButton variant="ghost" size="sm" href="/login" className="hidden sm:inline-flex">
-                Log in
-              </LinkButton>
-              <LinkButton size="sm" href="/register">
-                Join as a donor
-              </LinkButton>
-            </>
-          )}
+          ) : null}
 
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -141,30 +108,24 @@ export function SiteHeader() {
               <Menu className="size-5" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {navItems.map((item) => (
-                <DropdownMenuItem key={item.href} onClick={() => router.push(item.href)}>
-                  {item.label}
-                </DropdownMenuItem>
-              ))}
-              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push("/donation-requests")}>
+                Donation Requests
+              </DropdownMenuItem>
               {user ? (
                 <>
+                  <DropdownMenuItem onClick={() => router.push("/funds")}>Funding</DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => router.push("/dashboard")}>
                     Dashboard
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
-                    Profile
-                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => void handleSignOut()}>
-                    Sign out
+                    Logout
                   </DropdownMenuItem>
                 </>
               ) : (
                 <>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => router.push("/login")}>Log in</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => router.push("/register")}>
-                    Join as a donor
-                  </DropdownMenuItem>
                 </>
               )}
             </DropdownMenuContent>

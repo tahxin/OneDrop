@@ -5,11 +5,18 @@ import { toast } from "sonner";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { RequestCard } from "@/components/donations/request-card";
-import { RequestDetailsDialog } from "@/components/donations/request-details-dialog";
-import { messageFrom } from "@/components/providers/auth-provider";
+import { RequestsTable } from "@/components/donations/requests-table";
+import { messageFrom, useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
   Select,
@@ -31,6 +38,8 @@ interface ListResponse {
 }
 
 export function ManageRequestsView() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [items, setItems] = useState<DonationRequest[]>([]);
   const [status, setStatus] = useState("all");
   const [district, setDistrict] = useState("all");
@@ -40,8 +49,7 @@ export function ManageRequestsView() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
-  const [selected, setSelected] = useState<DonationRequest | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [deleting, setDeleting] = useState<DonationRequest | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,7 +76,7 @@ export function ManageRequestsView() {
     void load();
   }, [load]);
 
-  async function changeStatus(request: DonationRequest, next: "inprogress" | "done" | "canceled") {
+  async function changeStatus(request: DonationRequest, next: "done" | "canceled") {
     setBusyId(request.id);
     try {
       await apiFetchRaw(`/api/donation-requests/${request.id}/status`, {
@@ -84,12 +92,31 @@ export function ManageRequestsView() {
     }
   }
 
+  async function confirmDelete() {
+    if (!deleting) return;
+    setBusyId(deleting.id);
+    try {
+      await apiFetchRaw(`/api/donation-requests/${deleting.id}`, { method: "DELETE" });
+      toast.success("Request deleted");
+      setDeleting(null);
+      await load();
+    } catch (error) {
+      toast.error(messageFrom(error));
+    } finally {
+      setBusyId("");
+    }
+  }
+
   return (
     <ProtectedRoute roles={["admin", "volunteer"]}>
       <div className="space-y-6">
         <PageHeader
-          title="Manage donation requests"
-          description="Filter requests and keep statuses accurate."
+          title="All blood donation requests"
+          description={
+            isAdmin
+              ? "Manage every donation request with full donor-level controls."
+              : "View and filter all donation requests and update their status."
+          }
         />
 
         <Card className="p-4">
@@ -101,7 +128,7 @@ export function ManageRequestsView() {
                 setPage(1);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by status">
                 <SelectValue placeholder="All statuses" />
               </SelectTrigger>
               <SelectContent>
@@ -119,7 +146,7 @@ export function ManageRequestsView() {
                 setPage(1);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by district">
                 <SelectValue placeholder="All districts" />
               </SelectTrigger>
               <SelectContent>
@@ -138,7 +165,7 @@ export function ManageRequestsView() {
                 setPage(1);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Filter by blood group">
                 <SelectValue placeholder="All blood groups" />
               </SelectTrigger>
               <SelectContent>
@@ -153,76 +180,54 @@ export function ManageRequestsView() {
           </div>
         </Card>
 
-        {loading ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-56 rounded-2xl" />
-            ))}
-          </div>
-        ) : items.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {items.map((request) => (
-              <RequestCard
-                key={request.id}
-                request={request}
-                footer={
-                  <>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setSelected(request);
-                        setDetailsOpen(true);
-                      }}
-                    >
-                      Details
-                    </Button>
-                    {request.status === "pending" ? (
-                      <Button
-                        size="sm"
-                        disabled={busyId === request.id}
-                        onClick={() => void changeStatus(request, "inprogress")}
-                      >
-                        Start donation
-                      </Button>
-                    ) : null}
-                    {request.status === "inprogress" ? (
-                      <>
-                        <Button
-                          size="sm"
-                          disabled={busyId === request.id}
-                          onClick={() => void changeStatus(request, "done")}
-                        >
-                          Mark done
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          disabled={busyId === request.id}
-                          onClick={() => void changeStatus(request, "canceled")}
-                        >
-                          Cancel
-                        </Button>
-                      </>
-                    ) : null}
-                  </>
-                }
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">
-            No requests match these filters.
-          </div>
-        )}
+        <Card className="overflow-hidden">
+          {loading ? (
+            <div className="space-y-2 p-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <Skeleton key={index} className="h-12 w-full" />
+              ))}
+            </div>
+          ) : items.length ? (
+            <RequestsTable
+              requests={items}
+              variant={isAdmin ? "admin" : "volunteer"}
+              busyId={busyId}
+              onStatusChange={(request, next) => void changeStatus(request, next)}
+              onDelete={isAdmin ? setDeleting : undefined}
+            />
+          ) : (
+            <div className="p-10 text-center text-muted-foreground">
+              No requests match these filters.
+            </div>
+          )}
+        </Card>
 
         <PaginationBar page={page} total={total} totalPages={totalPages} onPageChange={setPage} />
 
-        <RequestDetailsDialog
-          request={selected}
-          open={detailsOpen}
-          onOpenChange={setDetailsOpen}
-        />
+        {isAdmin ? (
+          <Dialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Delete this request?</DialogTitle>
+                <DialogDescription>
+                  This action cannot be undone. The request will be removed for everyone.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setDeleting(null)}>
+                  Keep request
+                </Button>
+                <Button
+                  variant="destructive"
+                  disabled={Boolean(busyId)}
+                  onClick={() => void confirmDelete()}
+                >
+                  Delete request
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        ) : null}
       </div>
     </ProtectedRoute>
   );

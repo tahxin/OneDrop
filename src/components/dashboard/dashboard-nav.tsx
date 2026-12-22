@@ -18,19 +18,39 @@ import { cn } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 
 const links = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, roles: [] as Role[] },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: [] as Role[] },
   { href: "/dashboard/profile", label: "Profile", icon: UserRound, roles: [] as Role[] },
-  { href: "/dashboard/create-request", label: "New request", icon: FilePlus2, roles: [] as Role[] },
-  { href: "/dashboard/my-requests", label: "My requests", icon: ClipboardList, roles: [] as Role[] },
-  { href: "/dashboard/donations", label: "My donations", icon: HandHeart, roles: [] as Role[] },
   {
-    href: "/dashboard/requests",
-    label: "Manage requests",
+    href: "/dashboard/create-donation-request",
+    label: "Create Donation Request",
+    icon: FilePlus2,
+    roles: [] as Role[],
+  },
+  {
+    href: "/dashboard/my-donation-requests",
+    label: "My Donation Requests",
+    icon: ClipboardList,
+    roles: [] as Role[],
+  },
+  {
+    href: "/dashboard/donations",
+    label: "My Donations",
+    icon: HandHeart,
+    roles: [] as Role[],
+  },
+  {
+    href: "/dashboard/all-blood-donation-request",
+    label: "All Blood Donation Request",
     icon: ClipboardList,
     roles: ["admin", "volunteer"] as Role[],
   },
-  { href: "/dashboard/users", label: "Users", icon: UsersRound, roles: ["admin"] as Role[] },
-  { href: "/dashboard/content", label: "Site content", icon: PenLine, roles: ["admin"] as Role[] },
+  {
+    href: "/dashboard/all-users",
+    label: "All Users",
+    icon: UsersRound,
+    roles: ["admin"] as Role[],
+  },
+  { href: "/dashboard/content", label: "Site Content", icon: PenLine, roles: ["admin"] as Role[] },
   { href: "/dashboard/contacts", label: "Messages", icon: Mail, roles: ["admin"] as Role[] },
 ];
 
@@ -45,7 +65,10 @@ export function DashboardNav() {
   return (
     <nav className="flex flex-wrap gap-1.5 lg:flex-col" aria-label="Dashboard navigation">
       {visibleLinks.map((link) => {
-        const active = pathname === link.href;
+        const active =
+          link.href === "/dashboard"
+            ? pathname === "/dashboard"
+            : pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
           <Link
             key={link.href}
@@ -57,7 +80,7 @@ export function DashboardNav() {
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
-            <link.icon className="size-4" />
+            <link.icon className="size-4 shrink-0" />
             {link.label}
           </Link>
         );

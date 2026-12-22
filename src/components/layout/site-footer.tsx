@@ -51,7 +51,10 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/dashboard/create-request" className="transition-colors hover:text-foreground">
+              <Link
+                href="/dashboard/create-donation-request"
+                className="transition-colors hover:text-foreground"
+              >
                 Request blood
               </Link>
             </li>

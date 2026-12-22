@@ -1,11 +1,7 @@
-import { MyRequestsView } from "@/components/donations/my-requests-view";
-
-export const metadata = {
-  title: "My requests | OneDrop",
-};
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
-export default function MyRequestsPage() {
-  return <MyRequestsView />;
+export default function LegacyMyRequestsPage() {
+  redirect("/dashboard/my-donation-requests");
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import {
@@ -27,7 +28,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { apiFetchRaw } from "@/lib/api";
-import type { Role, User, UserStatus } from "@/lib/types";
+import type { User, UserStatus } from "@/lib/types";
 
 interface ListResponse {
   items: User[];
@@ -42,28 +43,38 @@ export function UsersView() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<"all" | UserStatus>("all");
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
+  const [busyId, setBusyId] = useState("");
 
-  async function load(nextPage = page) {
-    setLoading(true);
-    try {
-      const response = await apiFetchRaw<ListResponse>(`/api/admin/users?page=${nextPage}&limit=20`);
-      setUsers(response.items);
-      setTotal(response.total);
-      setTotalPages(response.totalPages);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Users could not be loaded");
-    } finally {
-      setLoading(false);
-    }
-  }
+  const load = useCallback(
+    async (nextPage = page) => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams({ page: String(nextPage), limit: "20" });
+        if (statusFilter !== "all") params.set("status", statusFilter);
+        const response = await apiFetchRaw<ListResponse>(
+          `/api/admin/users?${params.toString()}`,
+        );
+        setUsers(response.items);
+        setTotal(response.total);
+        setTotalPages(response.totalPages);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Users could not be loaded");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [page, statusFilter],
+  );
 
   useEffect(() => {
     void load(page);
-  }, [page]);
+  }, [load, page]);
 
   async function update(userId: string, field: "role" | "status", value: string) {
+    setBusyId(userId);
     try {
       await apiFetchRaw(`/api/admin/users/${userId}/${field}`, {
         method: "PATCH",
@@ -73,6 +84,8 @@ export function UsersView() {
       await load(page);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Update failed");
+    } finally {
+      setBusyId("");
     }
   }
 
@@ -80,8 +93,26 @@ export function UsersView() {
     <ProtectedRoute roles={["admin"]}>
       <div className="space-y-6">
         <PageHeader
-          title="User management"
+          title="All users"
           description="Change roles and block accounts that violate platform rules."
+          actions={
+            <Select
+              value={statusFilter}
+              onValueChange={(value) => {
+                setStatusFilter((value as "all" | UserStatus) ?? "all");
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="w-40" aria-label="Filter users by status">
+                <SelectValue placeholder="All statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="blocked">Blocked</SelectItem>
+              </SelectContent>
+            </Select>
+          }
         />
         <Card className="overflow-hidden">
           {loading ? (
@@ -90,20 +121,22 @@ export function UsersView() {
                 <Skeleton key={index} className="h-12 w-full" />
               ))}
             </div>
-          ) : (
+          ) : users.length ? (
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>User</TableHead>
                   <TableHead>Location</TableHead>
-                  <TableHead>Blood</TableHead>
+                  <TableHead>Blood group</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {users.map((user) => {
                   const isSelf = user.id === currentUser?.id;
+                  const isBusy = busyId === user.id;
                   return (
                     <TableRow key={user.id}>
                       <TableCell>
@@ -127,48 +160,80 @@ export function UsersView() {
                         <Badge variant="secondary">{user.bloodGroup}</Badge>
                       </TableCell>
                       <TableCell>
-                        <Select
-                          value={user.role}
-                          disabled={isSelf}
-                          onValueChange={(value) => void update(user.id, "role", value ?? "donor")}
-                        >
-                          <SelectTrigger className="w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(["donor", "volunteer", "admin"] as Role[]).map((role) => (
-                              <SelectItem key={role} value={role} className="capitalize">
-                                {role}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <Badge variant="outline" className="capitalize">
+                          {user.role}
+                        </Badge>
                       </TableCell>
                       <TableCell>
-                        <Select
-                          value={user.status}
-                          disabled={isSelf}
-                          onValueChange={(value) =>
-                            void update(user.id, "status", value ?? "active")
-                          }
+                        <Badge
+                          variant={user.status === "active" ? "default" : "destructive"}
+                          className="capitalize"
                         >
-                          <SelectTrigger className="w-32">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(["active", "blocked"] as UserStatus[]).map((status) => (
-                              <SelectItem key={status} value={status} className="capitalize">
-                                {status}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          {user.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="whitespace-normal">
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {user.status === "active" ? (
+                            <Button
+                              size="xs"
+                              variant="destructive"
+                              disabled={isSelf || isBusy}
+                              onClick={() => void update(user.id, "status", "blocked")}
+                            >
+                              Block
+                            </Button>
+                          ) : (
+                            <Button
+                              size="xs"
+                              variant="secondary"
+                              disabled={isSelf || isBusy}
+                              onClick={() => void update(user.id, "status", "active")}
+                            >
+                              Unblock
+                            </Button>
+                          )}
+                          {user.role === "donor" ? (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              disabled={isSelf || isBusy}
+                              onClick={() => void update(user.id, "role", "volunteer")}
+                            >
+                              Make Volunteer
+                            </Button>
+                          ) : null}
+                          {user.role !== "admin" ? (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              disabled={isSelf || isBusy}
+                              onClick={() => void update(user.id, "role", "admin")}
+                            >
+                              Make Admin
+                            </Button>
+                          ) : null}
+                          {user.role !== "donor" ? (
+                            <Button
+                              size="xs"
+                              variant="ghost"
+                              disabled={isSelf || isBusy}
+                              onClick={() => void update(user.id, "role", "donor")}
+                            >
+                              Make Donor
+                            </Button>
+                          ) : null}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
                 })}
               </TableBody>
             </Table>
+          ) : (
+            <div className="p-10 text-center text-muted-foreground">
+              No users match this filter.
+            </div>
           )}
           {!loading ? (
             <PaginationBar

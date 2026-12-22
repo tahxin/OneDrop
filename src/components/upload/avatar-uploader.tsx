@@ -12,6 +12,7 @@ interface AvatarUploaderProps {
   value?: string;
   onChange: (url: string) => void;
   name?: string;
+  disabled?: boolean;
 }
 
 function initials(name: string) {
@@ -24,7 +25,12 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export function AvatarUploader({ value, onChange, name = "User" }: AvatarUploaderProps) {
+export function AvatarUploader({
+  value,
+  onChange,
+  name = "User",
+  disabled = false,
+}: AvatarUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -64,21 +70,23 @@ export function AvatarUploader({ value, onChange, name = "User" }: AvatarUploade
         {value ? <AvatarImage src={value} alt="Profile preview" /> : null}
         <AvatarFallback>{initials(name) || "U"}</AvatarFallback>
       </Avatar>
-      <div className="space-y-2">
-        <label htmlFor="avatar-upload" className={buttonVariants({ variant: "outline" })}>
-          {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
-          {uploading ? "Uploading..." : "Choose photo"}
-        </label>
-        <input
-          ref={inputRef}
-          id="avatar-upload"
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(event) => void handleFile(event.target.files?.[0])}
-        />
-        <p className="text-xs text-muted-foreground">PNG or JPG, up to 2 MB.</p>
-      </div>
+      {disabled ? null : (
+        <div className="space-y-2">
+          <label htmlFor="avatar-upload" className={buttonVariants({ variant: "outline" })}>
+            {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
+            {uploading ? "Uploading..." : "Choose photo"}
+          </label>
+          <input
+            ref={inputRef}
+            id="avatar-upload"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(event) => void handleFile(event.target.files?.[0])}
+          />
+          <p className="text-xs text-muted-foreground">PNG or JPG, up to 2 MB.</p>
+        </div>
+      )}
     </div>
   );
 }

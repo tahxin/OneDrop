@@ -1,11 +1,7 @@
-import { UsersView } from "@/components/admin/users-view";
-
-export const metadata = {
-  title: "Users | OneDrop",
-};
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
-export default function UsersPage() {
-  return <UsersView />;
+export default function LegacyUsersPage() {
+  redirect("/dashboard/all-users");
 }

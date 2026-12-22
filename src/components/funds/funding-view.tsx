@@ -52,6 +52,12 @@ export function FundingView() {
     void load();
   }, []);
 
+  function focusFundForm() {
+    const input = document.getElementById("fund-amount") as HTMLInputElement | null;
+    input?.scrollIntoView({ behavior: "smooth", block: "center" });
+    input?.focus({ preventScroll: true });
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!user) {
@@ -83,15 +89,21 @@ export function FundingView() {
 
   return (
     <main className="container-page flex-1 space-y-8 py-10 sm:py-12">
-      <div className="max-w-2xl">
-        <p className="text-sm font-medium text-primary">Community funding</p>
-        <h1 className="mt-3 font-heading text-4xl leading-[1.05] tracking-tight sm:text-5xl">
-          Support the donation network
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-          Contributions help the community keep emergency requests moving. Payments are processed
-          securely through the configured payment gateway.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="max-w-2xl">
+          <p className="text-sm font-medium text-primary">Community funding</p>
+          <h1 className="mt-3 font-heading text-4xl leading-[1.05] tracking-tight sm:text-5xl">
+            Support the donation network
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+            Contributions help the community keep emergency requests moving. Payments are processed
+            securely through the configured payment gateway.
+          </p>
+        </div>
+        <Button type="button" onClick={focusFundForm}>
+          <Wallet className="size-4" />
+          Give Fund
+        </Button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">

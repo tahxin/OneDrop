@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Activity, CheckCircle2, CircleDollarSign, FilePlus2, HandHeart, UsersRound } from "lucide-react";
+import { Activity, CircleDollarSign, UsersRound } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -16,10 +15,19 @@ import {
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
-import { useAuth } from "@/components/providers/auth-provider";
-import { Badge } from "@/components/ui/badge";
-import { LinkButton } from "@/components/ui/link-button";
+import { RequestsTable } from "@/components/donations/requests-table";
+import { messageFrom, useAuth } from "@/components/providers/auth-provider";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { LinkButton } from "@/components/ui/link-button";
 import {
   Select,
   SelectContent,
@@ -28,7 +36,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, apiFetchRaw } from "@/lib/api";
+import type { DonationRequest } from "@/lib/types";
 
 interface StatsData {
   totalUsers: number;
@@ -41,18 +50,28 @@ interface ChartPoint {
   count: number;
 }
 
-interface MeStats {
-  myRequests: number;
-  myPending: number;
-  myDonations: number;
-  completedDonations: number;
+interface RecentResponse {
+  items: DonationRequest[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 export function DashboardOverview() {
   const { user } = useAuth();
   const isManager = user?.role === "admin" || user?.role === "volunteer";
+
+  if (isManager) {
+    return <ManagerDashboard />;
+  }
+
+  return <DonorDashboard />;
+}
+
+function ManagerDashboard() {
+  const { user } = useAuth();
   const [stats, setStats] = useState<StatsData | null>(null);
-  const [meStats, setMeStats] = useState<MeStats | null>(null);
   const [chart, setChart] = useState<ChartPoint[]>([]);
   const [range, setRange] = useState("daily");
   const [loading, setLoading] = useState(true);
@@ -64,19 +83,13 @@ export function DashboardOverview() {
     async function load() {
       setLoading(true);
       try {
-        if (isManager) {
-          const [statsResponse, chartResponse] = await Promise.all([
-            apiFetch<StatsData>("/api/stats"),
-            apiFetch<ChartPoint[]>(`/api/stats/requests-chart?range=${range}`),
-          ]);
-          if (cancelled) return;
-          setStats(statsResponse.data);
-          setChart(chartResponse.data);
-        } else {
-          const meResponse = await apiFetch<MeStats>("/api/stats/me");
-          if (cancelled) return;
-          setMeStats(meResponse.data);
-        }
+        const [statsResponse, chartResponse] = await Promise.all([
+          apiFetch<StatsData>("/api/stats"),
+          apiFetch<ChartPoint[]>(`/api/stats/requests-chart?range=${range}`),
+        ]);
+        if (cancelled) return;
+        setStats(statsResponse.data);
+        setChart(chartResponse.data);
       } catch {
         if (!cancelled) toast.error("Dashboard statistics could not be loaded");
       } finally {
@@ -88,61 +101,34 @@ export function DashboardOverview() {
     return () => {
       cancelled = true;
     };
-  }, [range, isManager, user]);
+  }, [range, user]);
 
-  const cards = isManager
-    ? [
-        {
-          label: "Total donors",
-          value: stats?.totalUsers ?? 0,
-          icon: UsersRound,
-          hint: "Registered donors",
-        },
-        {
-          label: "Total requests",
-          value: stats?.totalRequests ?? 0,
-          icon: Activity,
-          hint: "All donation requests",
-        },
-        {
-          label: "Total funding",
-          value: `৳${(stats?.totalFunding ?? 0).toLocaleString("en-BD")}`,
-          icon: CircleDollarSign,
-          hint: "Successful contributions",
-        },
-      ]
-    : [
-        {
-          label: "My requests",
-          value: meStats?.myRequests ?? 0,
-          icon: Activity,
-          hint: `${meStats?.myPending ?? 0} pending`,
-        },
-        {
-          label: "My donations",
-          value: meStats?.myDonations ?? 0,
-          icon: HandHeart,
-          hint: "Requests you volunteered for",
-        },
-        {
-          label: "Completed donations",
-          value: meStats?.completedDonations ?? 0,
-          icon: CheckCircle2,
-          hint: "Donations marked done",
-        },
-      ];
+  const cards = [
+    {
+      label: "Total donors",
+      value: stats?.totalUsers ?? 0,
+      icon: UsersRound,
+      hint: "Registered donors",
+    },
+    {
+      label: "Total funding",
+      value: `৳${(stats?.totalFunding ?? 0).toLocaleString("en-BD")}`,
+      icon: CircleDollarSign,
+      hint: "Successful contributions",
+    },
+    {
+      label: "Total requests",
+      value: stats?.totalRequests ?? 0,
+      icon: Activity,
+      hint: "All blood donation requests",
+    },
+  ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`Welcome back, ${user?.name?.split(" ")[0] ?? "donor"}`}
+        title={`Welcome back, ${user?.name?.split(" ")[0] ?? "there"}`}
         description="Here is what is happening across the OneDrop community."
-        actions={
-          <LinkButton href="/dashboard/create-request">
-            <FilePlus2 className="size-4" />
-            New request
-          </LinkButton>
-        }
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -164,7 +150,9 @@ export function DashboardOverview() {
                 {loading ? (
                   <Skeleton className="h-9 w-24" />
                 ) : (
-                  <div className="font-heading text-3xl tracking-tight text-foreground">{card.value}</div>
+                  <div className="font-heading text-3xl tracking-tight text-foreground">
+                    {card.value}
+                  </div>
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">{card.hint}</p>
               </CardContent>
@@ -173,90 +161,164 @@ export function DashboardOverview() {
         ))}
       </div>
 
-      {isManager ? (
-        <Card>
-          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <CardTitle>Donation requests trend</CardTitle>
-              <CardDescription>Requests created over time.</CardDescription>
+      <Card>
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <CardTitle>Donation requests trend</CardTitle>
+            <CardDescription>Requests created over time.</CardDescription>
+          </div>
+          <Select value={range} onValueChange={(value) => setRange(value ?? "daily")}>
+            <SelectTrigger className="w-36" aria-label="Chart range">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="daily">Daily</SelectItem>
+              <SelectItem value="weekly">Weekly</SelectItem>
+              <SelectItem value="monthly">Monthly</SelectItem>
+            </SelectContent>
+          </Select>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-64 w-full" />
+          ) : chart.length ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={chart} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="label" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis allowDecimals={false} fontSize={11} tickLine={false} axisLine={false} />
+                <Tooltip cursor={{ fill: "var(--muted)" }} />
+                <Bar dataKey="count" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+              No requests yet.
             </div>
-            <Select value={range} onValueChange={(value) => setRange(value ?? "daily")}>
-              <SelectTrigger className="w-36">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="daily">Daily</SelectItem>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
-              </SelectContent>
-            </Select>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-64 w-full" />
-            ) : chart.length ? (
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={chart} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="label" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis allowDecimals={false} fontSize={11} tickLine={false} axisLine={false} />
-                  <Tooltip cursor={{ fill: "var(--muted)" }} />
-                  <Bar dataKey="count" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-                No requests yet. Create the first one!
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function DonorDashboard() {
+  const { user } = useAuth();
+  const [recent, setRecent] = useState<DonationRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState("");
+  const [deleting, setDeleting] = useState<DonationRequest | null>(null);
+
+  const loadRecent = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await apiFetchRaw<RecentResponse>("/api/donation-requests/mine?page=1&limit=3");
+      setRecent(response.items);
+    } catch (error) {
+      toast.error(messageFrom(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    void loadRecent();
+  }, [user, loadRecent]);
+
+  async function changeStatus(request: DonationRequest, status: "done" | "canceled") {
+    setBusyId(request.id);
+    try {
+      await apiFetchRaw(`/api/donation-requests/${request.id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      });
+      toast.success("Request status updated");
+      await loadRecent();
+    } catch (error) {
+      toast.error(messageFrom(error));
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return;
+    setBusyId(deleting.id);
+    try {
+      await apiFetchRaw(`/api/donation-requests/${deleting.id}`, { method: "DELETE" });
+      toast.success("Request deleted");
+      setDeleting(null);
+      await loadRecent();
+    } catch (error) {
+      toast.error(messageFrom(error));
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={`Welcome back, ${user?.name?.split(" ")[0] ?? "donor"}`}
+        description="Thank you for helping people in need of blood."
+        actions={
+          <LinkButton href="/dashboard/create-donation-request">New request</LinkButton>
+        }
+      />
+
+      {loading ? (
+        <div className="space-y-2">
+          <Skeleton className="h-10 w-56" />
+          <Skeleton className="h-56 w-full rounded-2xl" />
+        </div>
+      ) : recent.length ? (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-2xl tracking-tight">Recent donation requests</h2>
+              <p className="text-sm text-muted-foreground">
+                Your latest three requests, in one place.
+              </p>
+            </div>
+          </div>
+          <Card className="overflow-hidden">
+            <RequestsTable
+              requests={recent}
+              variant="donor"
+              busyId={busyId}
+              onStatusChange={(request, status) => void changeStatus(request, status)}
+              onDelete={setDeleting}
+            />
+          </Card>
+          <div className="flex justify-end">
+            <LinkButton href="/dashboard/my-donation-requests">View my all request</LinkButton>
+          </div>
+        </section>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Quick actions</CardTitle>
-            <CardDescription>Jump into the most common tasks.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <LinkButton href="/dashboard/my-requests">My requests</LinkButton>
-            <LinkButton variant="outline" href="/donation-requests">
-              Find requests
-            </LinkButton>
-            {user?.role === "admin" || user?.role === "volunteer" ? (
-              <LinkButton variant="secondary" href="/dashboard/requests">
-                Manage all
-              </LinkButton>
-            ) : null}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Your account</CardTitle>
-            <CardDescription>Role and verification snapshot.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Role</span>
-              <Badge className="capitalize">{user?.role}</Badge>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Blood group</span>
-              <Badge variant="secondary">{user?.bloodGroup}</Badge>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground">Location</span>
-              <span className="truncate text-right">
-                {user?.upazila}, {user?.district}
-              </span>
-            </div>
-            <Link className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline" href="/dashboard/profile">
-              Edit profile
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
+      <Dialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this request?</DialogTitle>
+            <DialogDescription>
+              This action cannot be undone. The request will disappear for donors.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleting(null)}>
+              Keep request
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={Boolean(busyId)}
+              onClick={() => void confirmDelete()}
+            >
+              Delete request
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

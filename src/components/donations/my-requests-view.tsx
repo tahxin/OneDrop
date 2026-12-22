@@ -1,15 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/dashboard/page-header";
-import { EditRequestDialog } from "@/components/donations/edit-request-dialog";
-import { RequestCard } from "@/components/donations/request-card";
-import { RequestDetailsDialog } from "@/components/donations/request-details-dialog";
+import { RequestsTable } from "@/components/donations/requests-table";
 import { messageFrom } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -45,10 +43,6 @@ export function MyRequestsView() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<DonationRequest | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [editing, setEditing] = useState<DonationRequest | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
   const [deleting, setDeleting] = useState<DonationRequest | null>(null);
   const [busyId, setBusyId] = useState("");
 
@@ -57,7 +51,9 @@ export function MyRequestsView() {
     try {
       const params = new URLSearchParams({ page: String(page), limit: "10" });
       if (filter !== "all") params.set("status", filter);
-      const response = await apiFetchRaw<ListResponse>(`/api/donation-requests/mine?${params.toString()}`);
+      const response = await apiFetchRaw<ListResponse>(
+        `/api/donation-requests/mine?${params.toString()}`,
+      );
       setItems(response.items);
       setTotal(response.total);
       setTotalPages(response.totalPages);
@@ -72,7 +68,7 @@ export function MyRequestsView() {
     void load();
   }, [load]);
 
-  async function changeStatus(request: DonationRequest, status: "inprogress" | "done" | "canceled") {
+  async function changeStatus(request: DonationRequest, status: "done" | "canceled") {
     setBusyId(request.id);
     try {
       await apiFetchRaw(`/api/donation-requests/${request.id}/status`, {
@@ -116,7 +112,7 @@ export function MyRequestsView() {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Filter by status">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -130,99 +126,29 @@ export function MyRequestsView() {
         }
       />
 
-      {loading ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-56 rounded-2xl" />
-          ))}
-        </div>
-      ) : items.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {items.map((request) => (
-            <RequestCard
-              key={request.id}
-              request={request}
-              footer={
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setSelected(request);
-                      setDetailsOpen(true);
-                    }}
-                  >
-                    Details
-                  </Button>
-                  {request.status !== "done" && request.status !== "canceled" ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setEditing(request);
-                        setEditOpen(true);
-                      }}
-                    >
-                      Edit
-                    </Button>
-                  ) : null}
-                  {request.status === "pending" ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={busyId === request.id}
-                      onClick={() => void changeStatus(request, "inprogress")}
-                    >
-                      Mark in progress
-                    </Button>
-                  ) : null}
-                  {request.status === "inprogress" ? (
-                    <Button
-                      size="sm"
-                      disabled={busyId === request.id}
-                      onClick={() => void changeStatus(request, "done")}
-                    >
-                      Mark done
-                    </Button>
-                  ) : null}
-                  {request.status === "pending" || request.status === "inprogress" ? (
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      disabled={busyId === request.id}
-                      onClick={() => void changeStatus(request, "canceled")}
-                    >
-                      Cancel
-                    </Button>
-                  ) : null}
-                  {busyId === request.id ? <Loader2 className="size-4 animate-spin" /> : null}
-                  <Button size="sm" variant="ghost" onClick={() => setDeleting(request)}>
-                    Delete
-                  </Button>
-                </>
-              }
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-border/80 p-10 text-center text-muted-foreground">
-          No requests found for this filter.
-        </div>
-      )}
+      <Card className="overflow-hidden">
+        {loading ? (
+          <div className="space-y-2 p-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-12 w-full" />
+            ))}
+          </div>
+        ) : items.length ? (
+          <RequestsTable
+            requests={items}
+            variant="donor"
+            busyId={busyId}
+            onStatusChange={(request, status) => void changeStatus(request, status)}
+            onDelete={setDeleting}
+          />
+        ) : (
+          <div className="p-10 text-center text-muted-foreground">
+            No requests found for this filter.
+          </div>
+        )}
+      </Card>
 
       <PaginationBar page={page} total={total} totalPages={totalPages} onPageChange={setPage} />
-
-      <RequestDetailsDialog
-        request={selected}
-        open={detailsOpen}
-        onOpenChange={setDetailsOpen}
-      />
-      <EditRequestDialog
-        request={editing}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        onSaved={() => void load()}
-      />
 
       <Dialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
         <DialogContent>
@@ -236,7 +162,11 @@ export function MyRequestsView() {
             <Button variant="outline" onClick={() => setDeleting(null)}>
               Keep request
             </Button>
-            <Button variant="destructive" disabled={Boolean(busyId)} onClick={() => void confirmDelete()}>
+            <Button
+              variant="destructive"
+              disabled={Boolean(busyId)}
+              onClick={() => void confirmDelete()}
+            >
               Delete request
             </Button>
           </DialogFooter>

@@ -1,11 +1,7 @@
-import { CreateRequestForm } from "@/components/donations/create-request-form";
-
-export const metadata = {
-  title: "New request | OneDrop",
-};
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
-export default function CreateRequestPage() {
-  return <CreateRequestForm />;
+export default function LegacyCreateRequestPage() {
+  redirect("/dashboard/create-donation-request");
 }

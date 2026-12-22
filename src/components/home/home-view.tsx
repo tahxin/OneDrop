@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ContactSection } from "@/components/home/contact-section";
 import { Button } from "@/components/ui/button";
 import { LinkButton } from "@/components/ui/link-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,20 +112,12 @@ export function HomeView() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <LinkButton size="lg" href="/register">
-                Become a donor
+                Join as a donor
                 <ArrowRight className="size-4" />
               </LinkButton>
               <LinkButton size="lg" variant="outline" href="/search">
                 <Search className="size-4" />
-                Search donors
-              </LinkButton>
-              <LinkButton
-                size="lg"
-                variant="ghost"
-                href="/dashboard/create-request"
-                className="text-foreground/80"
-              >
-                Post a blood request
+                Search Donors
               </LinkButton>
             </div>
             <div className="mt-10 grid gap-x-8 gap-y-3 border-t border-border/80 pt-6 sm:grid-cols-2">
@@ -335,6 +328,8 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      <ContactSection />
     </main>
   );
 }
