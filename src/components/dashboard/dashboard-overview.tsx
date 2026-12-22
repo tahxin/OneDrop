@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Activity, CircleDollarSign, FilePlus2, UsersRound } from "lucide-react";
+import { Activity, CheckCircle2, CircleDollarSign, FilePlus2, HandHeart, UsersRound } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -41,51 +41,96 @@ interface ChartPoint {
   count: number;
 }
 
+interface MeStats {
+  myRequests: number;
+  myPending: number;
+  myDonations: number;
+  completedDonations: number;
+}
+
 export function DashboardOverview() {
   const { user } = useAuth();
+  const isManager = user?.role === "admin" || user?.role === "volunteer";
   const [stats, setStats] = useState<StatsData | null>(null);
+  const [meStats, setMeStats] = useState<MeStats | null>(null);
   const [chart, setChart] = useState<ChartPoint[]>([]);
   const [range, setRange] = useState("daily");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+
     async function load() {
+      setLoading(true);
       try {
-        const [statsResponse, chartResponse] = await Promise.all([
-          apiFetch<StatsData>("/api/stats"),
-          apiFetch<ChartPoint[]>(`/api/stats/requests-chart?range=${range}`),
-        ]);
-        setStats(statsResponse.data);
-        setChart(chartResponse.data);
+        if (isManager) {
+          const [statsResponse, chartResponse] = await Promise.all([
+            apiFetch<StatsData>("/api/stats"),
+            apiFetch<ChartPoint[]>(`/api/stats/requests-chart?range=${range}`),
+          ]);
+          if (cancelled) return;
+          setStats(statsResponse.data);
+          setChart(chartResponse.data);
+        } else {
+          const meResponse = await apiFetch<MeStats>("/api/stats/me");
+          if (cancelled) return;
+          setMeStats(meResponse.data);
+        }
       } catch {
-        toast.error("Dashboard statistics could not be loaded");
+        if (!cancelled) toast.error("Dashboard statistics could not be loaded");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     void load();
-  }, [range]);
 
-  const cards = [
-    {
-      label: "Total donors",
-      value: stats?.totalUsers ?? 0,
-      icon: UsersRound,
-      hint: "Registered donors",
-    },
-    {
-      label: "Total requests",
-      value: stats?.totalRequests ?? 0,
-      icon: Activity,
-      hint: "All donation requests",
-    },
-    {
-      label: "Total funding",
-      value: `৳${(stats?.totalFunding ?? 0).toLocaleString("en-BD")}`,
-      icon: CircleDollarSign,
-      hint: "Successful contributions",
-    },
-  ];
+    return () => {
+      cancelled = true;
+    };
+  }, [range, isManager, user]);
+
+  const cards = isManager
+    ? [
+        {
+          label: "Total donors",
+          value: stats?.totalUsers ?? 0,
+          icon: UsersRound,
+          hint: "Registered donors",
+        },
+        {
+          label: "Total requests",
+          value: stats?.totalRequests ?? 0,
+          icon: Activity,
+          hint: "All donation requests",
+        },
+        {
+          label: "Total funding",
+          value: `৳${(stats?.totalFunding ?? 0).toLocaleString("en-BD")}`,
+          icon: CircleDollarSign,
+          hint: "Successful contributions",
+        },
+      ]
+    : [
+        {
+          label: "My requests",
+          value: meStats?.myRequests ?? 0,
+          icon: Activity,
+          hint: `${meStats?.myPending ?? 0} pending`,
+        },
+        {
+          label: "My donations",
+          value: meStats?.myDonations ?? 0,
+          icon: HandHeart,
+          hint: "Requests you volunteered for",
+        },
+        {
+          label: "Completed donations",
+          value: meStats?.completedDonations ?? 0,
+          icon: CheckCircle2,
+          hint: "Donations marked done",
+        },
+      ];
 
   return (
     <div className="space-y-6">
@@ -128,43 +173,45 @@ export function DashboardOverview() {
         ))}
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <CardTitle>Donation requests trend</CardTitle>
-            <CardDescription>Requests created over time.</CardDescription>
-          </div>
-          <Select value={range} onValueChange={(value) => setRange(value ?? "daily")}>
-            <SelectTrigger className="w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="daily">Daily</SelectItem>
-              <SelectItem value="weekly">Weekly</SelectItem>
-              <SelectItem value="monthly">Monthly</SelectItem>
-            </SelectContent>
-          </Select>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <Skeleton className="h-64 w-full" />
-          ) : chart.length ? (
-            <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={chart} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis allowDecimals={false} fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "var(--muted)" }} />
-                <Bar dataKey="count" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
-              No requests yet. Create the first one!
+      {isManager ? (
+        <Card>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <CardTitle>Donation requests trend</CardTitle>
+              <CardDescription>Requests created over time.</CardDescription>
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <Select value={range} onValueChange={(value) => setRange(value ?? "daily")}>
+              <SelectTrigger className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="daily">Daily</SelectItem>
+                <SelectItem value="weekly">Weekly</SelectItem>
+                <SelectItem value="monthly">Monthly</SelectItem>
+              </SelectContent>
+            </Select>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <Skeleton className="h-64 w-full" />
+            ) : chart.length ? (
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={chart} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis allowDecimals={false} fontSize={11} tickLine={false} axisLine={false} />
+                  <Tooltip cursor={{ fill: "var(--muted)" }} />
+                  <Bar dataKey="count" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
+                No requests yet. Create the first one!
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
