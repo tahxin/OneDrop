@@ -71,7 +71,8 @@ export function DonationSearchView() {
 
   async function donate(id: string) {
     if (!user) {
-      router.push(`/login?redirect=${encodeURIComponent("/donation-requests")}`);
+      const target = `/donation-requests${query ? `?${query}` : ""}`;
+      router.push(`/login?redirect=${encodeURIComponent(target)}`);
       return;
     }
 
