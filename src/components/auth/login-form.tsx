@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading, signIn } = useAuth();
   const [email, setEmail] = useState("");
@@ -25,8 +24,8 @@ export function LoginForm() {
     rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/dashboard";
 
   useEffect(() => {
-    if (!loading && user) router.replace(redirect);
-  }, [loading, user, redirect, router]);
+    if (!loading && user) window.location.replace(redirect);
+  }, [loading, user, redirect]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -34,7 +33,7 @@ export function LoginForm() {
     try {
       await signIn({ email, password });
       toast.success("Welcome back!");
-      router.replace(redirect);
+      window.location.assign(redirect);
     } catch (error) {
       toast.error(messageFrom(error));
     } finally {
