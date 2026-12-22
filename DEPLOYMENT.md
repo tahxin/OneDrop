@@ -1,10 +1,11 @@
 # Deployment notes
 
 > [!WARNING]
-> Both projects are deployed. Vercel env vars are configured, **except** `SSLCOMMERZ_STORE_ID` and
-> `SSLCOMMERZ_STORE_PASSWORD` on the backend. Funding will use the sandbox/mock fallback until those
-> are added. **You must still personally verify MongoDB Atlas.** Complete
-> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md) and the checklist below before finalizing.
+> Both projects are deployed and `/api/health` reports `database: connected`. Payment gateway
+> credentials are still missing on the backend (`STRIPE_SECRET_KEY` recommended; SSLCommerz is not
+> working right now). Funding will use the safe mock fallback until a real key is added. **You must
+> still personally verify MongoDB Atlas.** Complete [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md)
+> and the checklist below after redeploying the latest changes.
 
 ## Frontend (Vercel)
 
@@ -29,12 +30,14 @@ Configure these environment variables in the backend Vercel project:
 
 ```env
 MONGODB_URI=
+MONGODB_DB_NAME=onedrop
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=https://onedrop-backend.vercel.app
 FRONTEND_URL=https://onedrop-hazel.vercel.app
 IMAGEBB_API_KEY=
-SSLCOMMERZ_STORE_ID=
-SSLCOMMERZ_STORE_PASSWORD=
+STRIPE_SECRET_KEY=   # recommended
+SSLCOMMERZ_STORE_ID=   # optional / legacy
+SSLCOMMERZ_STORE_PASSWORD=   # optional / legacy
 SSLCOMMERZ_IS_SANDBOX=true
 LLM_API_KEY=
 LLM_MODEL=gpt-4o-mini
@@ -47,11 +50,14 @@ the admin.
 
 ## Production checks
 
-- [ ] `GET /api/health` returns success from the deployed backend.
-- [ ] Login works after a hard reload without being redirected back to `/login`.
-- [ ] Public donation search, funding history and site content load without authentication.
+- [x] `GET /api/health` returns `200` with `database: connected` (recheck after redeploying).
+- [ ] Login works after a hard reload of a private route without being redirected back to `/login`.
+- [ ] Public donation requests, request details, donor search and site content load without
+      authentication.
+- [ ] `/funds` requires login and shows the Give Fund action and supporter table.
 - [ ] Contact form stores messages and the admin inbox displays them.
-- [ ] SSLCommerz success/fail URLs return to `/payment/success` and `/payment/fail`.
+- [ ] Payment success/fail URLs return to `/payment/success` and `/payment/fail` (or use the mock
+      fallback until a gateway key is added).
 - [ ] Chatbot replies always include the healthcare-professional disclaimer.
 - [ ] MongoDB credentials are never present in the frontend bundle.
 - [ ] No CORS, 404 or 504 errors appear in the browser network tab.

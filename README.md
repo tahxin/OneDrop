@@ -3,11 +3,10 @@
 > **Assignment-10_CAT_0002 · Next.js 16 App Router frontend**
 
 > [!WARNING]
-> The live backend currently returns `500 FUNCTION_INVOCATION_FAILED` on Vercel, so the deployed
-> app cannot be fully verified yet. Check Vercel backend logs/env vars and MongoDB Atlas network
-> access. Payment gateway credentials are also missing (`STRIPE_SECRET_KEY` recommended; funding
-> uses mock fallback until added). **You must personally verify MongoDB Atlas.** See
-> [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
+> Both apps are deployed and `/api/health` reports `database: connected`, but payment gateway
+> credentials are still missing (`STRIPE_SECRET_KEY` recommended; funding uses mock fallback until
+> added). Push and redeploy the latest changes, then re-run the production checks. **You must
+> personally verify MongoDB Atlas.** See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
 
 ## Project name
 
@@ -26,15 +25,22 @@ content, funding records and contact messages.
 
 ## Key features
 
-- Role-based dashboards for **Admin**, **Donor** and **Volunteer**, protected by JWT session checks
-  that re-read the current user from the API.
-- Public homepage with server-backed editable hero content and animated request search.
-- Donation request creation, editing, deletion, status workflow and donated-by-me history.
+- Role-based dashboards for **Admin**, **Donor** and **Volunteer** with a responsive sidebar,
+  protected by JWT session checks that re-read the current user from the API.
+- Public homepage with hero actions, featured content, Contact Us section, contact number and
+  animated request search.
+- Required routes: `/dashboard/my-donation-requests`, `/dashboard/create-donation-request`,
+  `/dashboard/edit-donation-request/[id]`, `/dashboard/all-users`,
+  `/dashboard/all-blood-donation-request`, `/funds` (private) and `/donation-requests/[id]` (private).
+- Donation request creation, page-based editing, delete confirmation, status workflow, private
+  details page with donate confirmation modal and donated-by-me history.
 - District/upazila and blood-group filters using data aligned with
   [`nuhil/bangladesh-geocode`](https://github.com/nuhil/bangladesh-geocode).
 - ImageBB-backed avatar upload through the API proxy.
-- Admin user role/status management, site content editor and contact inbox.
-- Funding flow with Stripe (recommended) / SSLCommerz support, safe mock fallback, and payment result pages.
+- Admin all-users table with active/blocked filtering and block/unblock, make-volunteer and
+  make-admin actions, plus site content editor and contact inbox.
+- Private funding page with Give Fund action, supporter table and Stripe (recommended) /
+  SSLCommerz support with safe mock fallback and payment result pages.
 - Hybrid medical chatbot with curated answers, optional LLM proxy and a permanent disclaimer.
 - Recharts charts, framer-motion animations and a responsive custom Tailwind design.
 
@@ -80,9 +86,10 @@ $env:E2E_ADMIN_PASSWORD = "<seeded admin password>"
 npm.cmd run test:e2e
 ```
 
-The suite covers public browsing/search, registration, login and session restore, profile updates,
-request create/edit/cancel/delete, donating, donor search, mocked funding result states, and admin
-user/request/content/contact flows. Admin specs skip automatically when the E2E admin credentials are
+The suite covers public browsing/search, home contact section, registration, login and session
+restore, read-only/edit profile toggle, request create/edit-page/view/detail-donate/delete flows,
+donor search, private funding and mocked payment states, admin user/request/content/contact flows
+and volunteer request permissions. Admin specs skip automatically when the E2E admin credentials are
 not set. Override targets with `E2E_BASE_URL` and `E2E_API_URL` if needed.
 
 ## Environment variables
@@ -103,7 +110,9 @@ MongoDB, BetterAuth, ImageBB, Stripe/SSLCommerz and LLM keys live **only** in th
 
 - shadcn/ui uses the `base-nova` style; Base UI primitives do not rely on Radix `asChild`.
 - `cacheComponents` is enabled, so components using `useSearchParams` are wrapped in `Suspense`.
-- The JWT is stored under `onedrop_jwt` and refreshed through `authClient.token()` on reload.
+- The JWT is stored under `onedrop_jwt`; the BetterAuth bearer session token is kept separately
+  under `onedrop_session_token` and both are restored on reload so private routes do not bounce
+  logged-in users to `/login`.
 - Oxlint configuration lives in `.oxlintrc.json`; ESLint has been removed.
 
 The assignment brief is retained intentionally and may be deleted only with your explicit

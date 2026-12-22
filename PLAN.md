@@ -22,7 +22,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Store the JWT under `onedrop_jwt`.
 - [x] Call `authClient.token()` on reload to refresh the token before protected data loads.
 - [x] Never put MongoDB, BetterAuth, ImageBB, SSLCommerz or LLM keys in client code.
-- [ ] Set `NEXT_PUBLIC_API_URL=https://onedrop-backend.vercel.app` in Vercel.
+- [x] Set `NEXT_PUBLIC_API_URL=https://onedrop-backend.vercel.app` in Vercel.
 
 ## 3. Auth and route protection
 
@@ -47,10 +47,17 @@ Legend: `[x]` implemented, `[ ]` pending.
 
 - [x] Build a responsive sidebar dashboard layout.
 - [x] Add dashboard home with welcome text and up to three recent requests.
-- [x] Add a profile page with an edit button, read-only email and save/cancel state.
-- [x] Add create-donation-request form with all required fields and no status input.
-- [x] Add my-requests table with status filtering and optional pagination behavior.
-- [x] Add request details, edit dialog, delete confirmation and status actions.
+- [x] Add a profile page that starts read-only with an Edit button, disables email always and
+      returns to read-only after saving.
+- [x] Add `/dashboard/create-donation-request` with read-only requester name/email and no status
+      field.
+- [x] Add `/dashboard/my-donation-requests` table with status filtering, pagination and required
+      row actions.
+- [x] Add `/dashboard/edit-donation-request/[id]` page with prefilled editable form and Update
+      donation request button.
+- [x] Add request details page with all creation fields, read-only donor confirmation modal and
+      donate action.
+- [x] Add delete confirmation modal, View links and status actions.
 - [x] Show donor information only when a request is `inprogress`.
 - [x] Show done/cancel buttons only while the status is `inprogress`.
 - [x] Block self-donation in the UI and rely on the API as the source of truth.
@@ -68,13 +75,15 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Build statistic cards for donors, funding and blood donation requests.
 - [x] Add charts for donation request periods.
 - [x] Build the all-users table with status filters and role/block actions.
-- [x] Build admin request management with owner-level capabilities across all requests.
-- [x] Build volunteer request management with view/filter and status update only.
+- [x] Build `/dashboard/all-users` with active/blocked filter and explicit block/unblock,
+      make-volunteer and make-admin actions.
+- [x] Build `/dashboard/all-blood-donation-request` with owner-level capabilities across all
+      requests and volunteer view/filter plus status update only.
 - [x] Build the site-content editor and contact inbox.
 
 ## 8. Funding, chatbot and contact
 
-- [x] Build the funding page with quick amounts and public supporter history.
+- [x] Build the private funding page with Give Fund action, quick amounts and supporter table.
 - [x] Submit funding through SSLCommerz and handle the sandbox fallback response.
 - [x] Build payment success and failure result pages that call backend validation.
 - [x] Add the global chatbot widget with curated answers and the required medical disclaimer.
@@ -94,7 +103,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Run `npm.cmd run build`.
 - [x] Run `npm.cmd run lint` with Oxlint.
 - [x] Add Playwright end-to-end userflow and adminflow specs and run them locally.
-- [x] Confirm all 20 app routes are generated successfully.
+- [x] Confirm all 27 app routes are generated successfully, including legacy dashboard redirects.
 - [x] Commit atomic changes with descriptive messages.
 - [~] Vercel env vars configured (`NEXT_PUBLIC_API_URL` set). Backend still missing
       `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`; redeploy/recheck after any remaining
