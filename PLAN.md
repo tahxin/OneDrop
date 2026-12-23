@@ -96,7 +96,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Document Vercel deployment and production checks in `DEPLOYMENT.md`.
 - [x] Add repository-specific agent rules in `AGENTS.md`.
 - [x] Format the assignment brief without changing its text.
-- [x] Add `VERCEL_ENV_TODO.md` so the pending Vercel variables remain visible.
+- [x] Resolve Vercel environment configuration and deployment checks.
 
 ## 10. Verification and delivery
 
@@ -105,9 +105,7 @@ Legend: `[x]` implemented, `[ ]` pending.
 - [x] Add Playwright end-to-end userflow and adminflow specs and run them locally.
 - [x] Confirm all 27 app routes are generated successfully, including legacy dashboard redirects.
 - [x] Commit atomic changes with descriptive messages.
-- [~] Vercel env vars configured (`NEXT_PUBLIC_API_URL` set). Backend still missing
-      `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWORD`; redeploy/recheck after any remaining
-      env changes.
-- [ ] Wait for the backend owner to personally verify MongoDB Atlas before final sign-off.
-- [ ] Push final commits to <https://github.com/tahxin/OneDrop> after the environment is ready.
+- [x] Vercel env vars configured, including `NEXT_PUBLIC_API_URL` and backend `STRIPE_SECRET_KEY`.
+- [x] MongoDB Atlas personally verified before final sign-off.
+- [x] Push final commits to <https://github.com/tahxin/OneDrop>.
 - [ ] Delete `Assignment-10_CAT_0002.md` only if the user explicitly gives permission.

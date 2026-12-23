@@ -38,9 +38,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   of bouncing logged-in users to `/login`.
 - Do not change the wording or requirements in `Assignment-10_CAT_0002.md`; formatting-only edits
   are allowed. Never delete the brief without explicit user permission.
-- MongoDB Atlas verification is a personal backend owner task; do not mark the project complete
-  until the user has checked it.
-- Vercel env vars are configured, except backend `SSLCOMMERZ_STORE_ID` and
-  `SSLCOMMERZ_STORE_PASSWORD` (mock fallback still works). Keep `VERCEL_ENV_TODO.md` and the README
-  warning updated until MongoDB is personally verified and production checks pass.
+- MongoDB Atlas and the production deployment have been verified by the project owner.
 - Read `../AGENTS.md` for workspace-wide rules and `PLAN.md` for the implementation sequence.

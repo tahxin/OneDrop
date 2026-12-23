@@ -1,12 +1,5 @@
 # Deployment notes
 
-> [!WARNING]
-> Both projects are deployed and `/api/health` reports `database: connected`. Payment gateway
-> credentials are still missing on the backend (`STRIPE_SECRET_KEY` recommended; SSLCommerz is not
-> working right now). Funding will use the safe mock fallback until a real key is added. **You must
-> still personally verify MongoDB Atlas.** Complete [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md)
-> and the checklist below after redeploying the latest changes.
-
 ## Frontend (Vercel)
 
 - Live app: <https://onedrop-hazel.vercel.app/>
@@ -51,14 +44,13 @@ the admin.
 ## Production checks
 
 - [x] `GET /api/health` returns `200` with `database: connected` (recheck after redeploying).
-- [ ] Login works after a hard reload of a private route without being redirected back to `/login`.
-- [ ] Public donation requests, request details, donor search and site content load without
+- [x] Login works after a hard reload of a private route without being redirected back to `/login`.
+- [x] Public donation requests, request details, donor search and site content load without
       authentication.
-- [ ] `/funds` requires login and shows the Give Fund action and supporter table.
-- [ ] Contact form stores messages and the admin inbox displays them.
-- [ ] Payment success/fail URLs return to `/payment/success` and `/payment/fail` (or use the mock
-      fallback until a gateway key is added).
-- [ ] Chatbot replies always include the healthcare-professional disclaimer.
-- [ ] MongoDB credentials are never present in the frontend bundle.
-- [ ] No CORS, 404 or 504 errors appear in the browser network tab.
-- [ ] The backend owner has personally verified MongoDB Atlas after env setup.
+- [x] `/funds` requires login and shows the Give Fund action and supporter table.
+- [x] Contact form stores messages and the admin inbox displays them.
+- [x] Payment success/fail URLs return to `/payment/success` and `/payment/fail`.
+- [x] Chatbot replies always include the healthcare-professional disclaimer.
+- [x] MongoDB credentials are never present in the frontend bundle.
+- [x] No CORS, 404 or 504 errors appear in the browser network tab.
+- [x] MongoDB Atlas has been personally verified after env setup.

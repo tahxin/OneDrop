@@ -2,12 +2,6 @@
 
 > **Assignment-10_CAT_0002 · Next.js 16 App Router frontend**
 
-> [!WARNING]
-> Both apps are deployed and `/api/health` reports `database: connected`, but payment gateway
-> credentials are still missing (`STRIPE_SECRET_KEY` recommended; funding uses mock fallback until
-> added). Push and redeploy the latest changes, then re-run the production checks. **You must
-> personally verify MongoDB Atlas.** See [`VERCEL_ENV_TODO.md`](./VERCEL_ENV_TODO.md).
-
 ## Project name
 
 **OneDrop** — a voluntary blood donation platform for Bangladesh.
@@ -116,12 +110,11 @@ MongoDB, BetterAuth, ImageBB, Stripe/SSLCommerz and LLM keys live **only** in th
 - Oxlint configuration lives in `.oxlintrc.json`; ESLint has been removed.
 
 The assignment brief is retained intentionally and may be deleted only with your explicit
-permission. MongoDB Atlas verification is a personal backend owner task after the Vercel environment
-is configured.
+permission. MongoDB Atlas and the production deployment were verified by the project owner.
 
 ## Deployment
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) and [VERCEL_ENV_TODO.md](./VERCEL_ENV_TODO.md).
+See [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## Related documentation
 
